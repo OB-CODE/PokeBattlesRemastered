@@ -15,6 +15,7 @@ import useAccountStatsStore from '../../../store/accountStatsStore';
 import { log } from 'console';
 import { itemsStore } from '../../../store/itemsStore';
 import { useLastBattleAreaStore } from '../../../store/lastBattleAreaStore';
+import SkeletonImage from '../smallUI/SkeletonImage';
 
 interface IBattleScreenChoice {
   setBattleTypeChosen: React.Dispatch<React.SetStateAction<boolean>>;
@@ -251,12 +252,14 @@ ${yellowButton}
                                 className={`${pokemon.caught ? `bg-yellow-100 ${isDisabled ? 'border-red-500 border-2' : 'border-black'}` : 'border-white'} w-10 h-10 sm:w-16 sm:h-16 border rounded-full flex justify-center items-center hover:scale-110 transition-transform ${isDisabled ? 'bg-red-500' : ''}`}
                               >
                                 {pokemon.seen ? (
-                                  <img
+                                  <SkeletonImage
                                     src={pokemon.img}
                                     alt={pokemon.name}
-                                    className="w-full h-fit object-contain p-1"
-                                  >
-                                  </img>
+                                    width={96}
+                                    height={96}
+                                    shape="circle"
+                                    className="w-[85%]"
+                                  />
                                 ) : (
                                   <div className="w-full h-fit flex justify-center items-center text-lg font-bold">
                                     ?

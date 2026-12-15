@@ -2,9 +2,9 @@
 import React, { useState } from 'react';
 import { itemsStore } from '../../../store/itemsStore';
 import { pokeballMapping } from '../../../store/relatedMappings/pokeBallMapping';
-import Image from 'next/image';
 import { potionMapping } from '../../../store/relatedMappings/potionMapping';
 import Modal from '../../Modal'; // Correct import path for Modal
+import SkeletonImage from '../smallUI/SkeletonImage';
 
 
 const BackpackBody = ({ setShowCandyCane, setShowBackpack }: { setShowCandyCane: React.Dispatch<React.SetStateAction<boolean>>, setShowBackpack: React.Dispatch<React.SetStateAction<boolean>> }) => {
@@ -97,11 +97,13 @@ const BackpackBody = ({ setShowCandyCane, setShowBackpack }: { setShowCandyCane:
                   </div>
                   <div className="border rounded-3xl w-10 h-10 flex justify-center items-center bg-purple-300">
                     {item.logo != 'X' ? (
-                      <Image
+                      <SkeletonImage
                         src={`/${item.logo}`}
                         width={150}
                         height={150}
                         alt={item.name}
+                        shape="circle"
+                        className="w-8 h-8"
                       />
                     ) : (
                       item.logo

@@ -14,6 +14,7 @@ import { toast } from 'react-toastify';
 import { useAuth0 } from '@auth0/auth0-react';
 import { api } from '../utils/apiCallsNext';
 import { calculateCaughtPokemon } from '../utils/helperfn';
+import SkeletonImage from './smallUI/SkeletonImage';
 
 const Pokedex = () => {
   const { user } = useAuth0();
@@ -178,9 +179,13 @@ const Pokedex = () => {
                   )}
                 </div>
                 <div className="relative top-[-20px] z-0">
-                  <img
-                    className={`relative top-0 z-0 ${pokemon.active === false ? 'opacity-60' : ''}`}
+                  <SkeletonImage
                     src={pokemon.img}
+                    alt={pokemon.name}
+                    width={96}
+                    height={96}
+                    shape="circle"
+                    className={`block w-full max-w-[96px] mx-auto z-0 ${pokemon.active === false ? 'opacity-60' : ''}`}
                   />
                   <div className="w-full px-2 flex justify-between items-center">
                     <div className="capitalize">{pokemon.name}</div>

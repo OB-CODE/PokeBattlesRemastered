@@ -12,6 +12,7 @@ import GameMainPage from './GameMainPage';
 import { GetAllBasePokemonDetails } from './utils/apiCallsNext';
 import { calculateCaughtPokemon, calculateSeenPokemon } from './utils/helperfn';
 import ImagePreloader from './component/ImagePreloader';
+import SkeletonImage from './component/smallUI/SkeletonImage';
 
 export default function Home() {
   const loggedState = loggedStore((state) => state.loggedIn);
@@ -70,10 +71,16 @@ export default function Home() {
 
               <div className="relative h-full flex flex-col items-center justify-center gap-8 sm:gap-12 px-4 py-6 [@media(max-height:500px)]:gap-4">
                 <div className="flex flex-col items-center gap-3 sm:gap-5 motion-safe:animate-rise-in">
-                  <img
+                  <SkeletonImage
                     src="/PokeBattles.png"
                     alt="PokeBattles"
-                    className="w-auto h-auto max-w-[min(88vw,560px)] max-h-[26vh] drop-shadow-[0_10px_18px_rgba(0,0,0,0.6)] motion-safe:animate-float"
+                    width={672}
+                    height={157}
+                    priority
+                    shape="rounded"
+                    skeletonClassName="bg-white/15"
+                    className="w-[min(88vw,560px,calc(26vh*672/157))] motion-safe:animate-float"
+                    imgClassName="drop-shadow-[0_10px_18px_rgba(0,0,0,0.6)]"
                   />
                   <p className="text-center text-sm sm:text-lg font-semibold tracking-wide text-white drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)]">
                     Battle, catch and collect all 151.

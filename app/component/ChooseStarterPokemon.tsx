@@ -11,6 +11,7 @@ import { checkPokemonIsCaught, checkPokemonIsSeen } from '../utils/helperfn';
 import LoadingOaksLab from './LoadingOaksLab';
 import { useAuth0 } from '@auth0/auth0-react';
 import UsernameInput from './smallUI/UsernameInput';
+import SkeletonImage from './smallUI/SkeletonImage';
 const CaprasimoFont = Caprasimo({ subsets: ['latin'], weight: ['400'] });
 
 
@@ -150,14 +151,16 @@ const ChooseStarterPokemon = () => {
           </div>
         </div>
 
-        <Image
+        <SkeletonImage
           // The (?.) is called the "Optional Chaining" operator. It was introduced in ECMAScript 2020 (ES11). The optional chaining operator allows you to read the value of a property located deep within a chain of connected objects without having to explicitly check if each reference in the chain is valid (not null or undefined).
           src={
             pokemonImageForStarter[pokemonSelectedStored as PokemonName]?.image
           }
-          width={350}
-          height={350}
+          width={600}
+          height={600}
           alt={pokemonSelectedStored}
+          shape="circle"
+          className="w-[350px] max-w-full"
         />
       </div>
     </div>

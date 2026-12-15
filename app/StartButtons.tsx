@@ -1,6 +1,7 @@
 'use client';
 import Image from 'next/image';
-import { useEffect, useState, useRef } from 'react';
+import SkeletonImage from './component/smallUI/SkeletonImage';
+import { ReactNode, useEffect, useState, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import { loggedStore } from '../store/userLogged';
 import userPokemonDetailsStore, {
@@ -145,46 +146,65 @@ const StartButtons = () => {
   };
 
   // code for the How To Modal
+  // Small CSS Poke Ball used as a section marker
+  const ballMarker = (
+    <span
+      aria-hidden="true"
+      className="relative inline-block h-4 w-4 shrink-0 overflow-hidden rounded-full border-2 border-blue-900 bg-white"
+    >
+      <span className="absolute inset-x-0 top-0 h-1/2 bg-red-500" />
+      <span className="absolute inset-x-0 top-1/2 h-[2px] -translate-y-1/2 bg-blue-900" />
+      <span className="absolute left-1/2 top-1/2 h-1.5 w-1.5 -translate-x-1/2 -translate-y-1/2 rounded-full border border-blue-900 bg-white" />
+    </span>
+  );
+
+  const howToSection = (title: string, text: ReactNode) => (
+    <section className="flex flex-col gap-1.5">
+      <h4 className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-widest text-blue-900">
+        {ballMarker}
+        {title}
+      </h4>
+      <p className="pl-6 text-sm leading-relaxed text-gray-700">{text}</p>
+    </section>
+  );
+
   let bigBody = (
-    <div className="flex flex-col gap-4">
-      <div className="font-semibold text-blue-700">🎯 Goal</div>
-      <div>Catch all 151 original Pokemon!</div>
-      <div>Take pokemon to battle to catch more.</div>
+    <div className="flex flex-col gap-4 text-left">
+      {howToSection(
+        'The goal',
+        'Catch all 151 original Pokémon. Take your team into battle to find and catch new ones.'
+      )}
+      {howToSection(
+        'Battling',
+        'Weaken a wild Pokémon to raise your chance of catching it. Hit it too hard and it faints, earning you XP instead of a catch.'
+      )}
+      {howToSection(
+        'Locations',
+        'Each area has its own Pokémon. Explore all of them to complete your Pokédex.'
+      )}
+      {howToSection(
+        'Repel',
+        'Pay to keep Pokémon you already own away, so new ones turn up more often.'
+      )}
 
-
-      <div className="font-semibold text-blue-700">⚔️ Battling</div>
-      <div>
-        Injure Pokemon to increase catch chance. Too much damage makes them faint (gives XP instead).
-      </div>
-
-      <div className="font-semibold text-blue-700">🗺️ Locations</div>
-      <div>
-        Different Pokemon appear in different locations. Explore all areas to find them all!
-      </div>
-
-      <div className="font-semibold text-blue-700">🚫 Repel</div>
-      <div>
-        Speed up your progress by repelling Pokemon you've already caught (for a cost). This increases your chances of encountering new Pokemon.
-      </div>
-
-      <div className="font-semibold text-green-700">💡 Tips</div>
-      <div className="bg-green-50 border border-green-200 rounded-lg p-3 text-sm">
-        <ul className="list-disc list-inside space-y-1">
-          {/* <li>Switch to healthy Pokemon during battle</li> */}
-          <li>Heal at the Poke Center or use potions</li>
-          <li>Keep money for healing - sell items if needed</li>
+      <div className="rounded-xl border-2 border-blue-800 bg-yellow-50 p-3 shadow-sm">
+        <div className="mb-1.5 w-fit rounded-full border-2 border-blue-800 bg-yellow-300 px-3 py-0.5 text-[0.65rem] font-extrabold uppercase tracking-widest text-blue-900">
+          Trainer tips
+        </div>
+        <ul className="list-disc space-y-1 pl-5 text-sm text-gray-700">
+          <li>Heal at the Poké Center or use potions.</li>
+          <li>Keep some money for healing, and sell items if you run short.</li>
+          <li>Don&apos;t level one Pokémon too fast. You still need to catch the weak ones.</li>
         </ul>
       </div>
 
-      <div className="font-semibold text-red-700">⚠️ Warning</div>
-      <div className="bg-red-50 border border-red-200 rounded-lg p-3 text-sm">
-        <p>
-          If all Pokemon faint with no money or items to sell, you must reset and your score will be halved!
+      <div className="rounded-xl border-2 border-red-700 bg-red-50 p-3 shadow-sm">
+        <div className="mb-1.5 w-fit rounded-full border-2 border-red-700 bg-red-600 px-3 py-0.5 text-[0.65rem] font-extrabold uppercase tracking-widest text-white">
+          Game over
+        </div>
+        <p className="text-sm text-gray-700">
+          If every Pokémon faints and you have no money or items left to sell, you have to start again and your score is halved.
         </p>
-      </div>
-      <div className="bg-purple-50 border border-purple-200 rounded-lg p-3 text-sm">
-        <p>
-          TIP: Leveling up a pokemon too fast might not be the best idea - you need to catch weak pokemon too.         </p>
       </div>
     </div>
   );
@@ -474,12 +494,16 @@ const StartButtons = () => {
         onClick={StartOpenModal}
         data-testid="startButton"
       >
-        <Image
+        <SkeletonImage
           src="/ball.png"
           width={150}
           height={150}
           alt="pokeBall"
-          className="h-24 w-24 sm:h-36 sm:w-36 [@media(max-height:500px)]:h-16 [@media(max-height:500px)]:w-16 drop-shadow-[0_0_15px_rgba(255,255,255,0.8)] motion-safe:group-hover:animate-wiggle"
+          priority
+          shape="circle"
+          skeletonClassName="bg-white/20"
+          className="h-24 w-24 sm:h-36 sm:w-36 [@media(max-height:500px)]:h-16 [@media(max-height:500px)]:w-16 motion-safe:group-hover:animate-wiggle"
+          imgClassName="drop-shadow-[0_0_15px_rgba(255,255,255,0.8)]"
         />
         <div className="uppercase font-extrabold tracking-widest text-blue-900 px-5 py-1.5 rounded-full text-lg sm:text-xl bg-yellow-300 border-2 border-blue-800 shadow-md w-fit transition-colors group-hover:bg-yellow-200">
           start
@@ -490,12 +514,16 @@ const StartButtons = () => {
         onClick={howToOpenModal}
         data-testid="howToButton"
       >
-        <Image
+        <SkeletonImage
           src="/information.png"
           width={150}
           height={150}
           alt="book icon"
-          className="h-24 w-24 sm:h-36 sm:w-36 [@media(max-height:500px)]:h-16 [@media(max-height:500px)]:w-16 drop-shadow-[0_0_15px_rgba(255,255,255,0.8)] transition-transform duration-200 motion-safe:group-hover:scale-110 motion-safe:group-hover:-rotate-6"
+          priority
+          shape="circle"
+          skeletonClassName="bg-white/20"
+          className="h-24 w-24 sm:h-36 sm:w-36 [@media(max-height:500px)]:h-16 [@media(max-height:500px)]:w-16 transition-transform duration-200 motion-safe:group-hover:scale-110 motion-safe:group-hover:-rotate-6"
+          imgClassName="drop-shadow-[0_0_15px_rgba(255,255,255,0.8)]"
         />
         <div className="uppercase font-extrabold tracking-widest text-blue-900 px-5 py-1.5 rounded-full text-lg sm:text-xl bg-white border-2 border-blue-800 shadow-md w-fit transition-colors group-hover:bg-yellow-100">
           how to

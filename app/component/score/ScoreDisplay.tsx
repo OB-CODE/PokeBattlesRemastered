@@ -24,6 +24,34 @@ interface LeaderboardEntry {
   endedAt?: string;
 }
 
+// Placeholder table in the same shape as the real one, shown while data loads.
+const TableSkeleton = ({ columns, rows }: { columns: number; rows: number }) => (
+  <div
+    className="bg-white rounded-lg shadow-sm overflow-hidden"
+    role="status"
+    aria-label="Loading"
+    data-testid="table-skeleton"
+  >
+    <div className="bg-gray-50 flex gap-4 px-4 py-3">
+      {Array.from({ length: columns }).map((_, i) => (
+        <div key={i} className="h-3 flex-1 rounded bg-gray-200" />
+      ))}
+    </div>
+    <div className="divide-y divide-gray-200">
+      {Array.from({ length: rows }).map((_, r) => (
+        <div key={r} className="flex gap-4 px-4 py-3.5 animate-pulse">
+          {Array.from({ length: columns }).map((_, c) => (
+            <div
+              key={c}
+              className={`h-4 flex-1 rounded bg-gray-200 ${c === 0 ? 'max-w-[2.5rem]' : ''}`}
+            />
+          ))}
+        </div>
+      ))}
+    </div>
+  </div>
+);
+
 const CaprasimoFont = Caprasimo({ subsets: ['latin'], weight: ['400'] });
 
 const ScoreDisplay: React.FC = () => {
@@ -32,6 +60,8 @@ const ScoreDisplay: React.FC = () => {
   const [showTooltip, setShowTooltip] = useState(false);
   const [pastRuns, setPastRuns] = useState<GameRun[]>([]);
   const [leaderboard, setLeaderboard] = useState<LeaderboardEntry[]>([]);
+  const [leaderboardLoading, setLeaderboardLoading] = useState(false);
+  const [pastRunsLoading, setPastRunsLoading] = useState(false);
   const [activeTab, setActiveTab] = useState<'myScore' | 'leaderboard'>('myScore');
   const { user } = useAuth0();
 
@@ -64,22 +94,26 @@ const ScoreDisplay: React.FC = () => {
   // Fetch past game runs
   useEffect(() => {
     if (user?.sub) {
+      setPastRunsLoading(true);
       api.getGameRuns(user.sub).then((runs) => {
         // Sort by startedAt descending (most recent first)
         const sorted = [...runs].sort((a, b) =>
           new Date(b.startedAt).getTime() - new Date(a.startedAt).getTime()
         );
         setPastRuns(sorted);
-      }).catch((err) => console.error('Failed to fetch game runs:', err));
+      }).catch((err) => console.error('Failed to fetch game runs:', err))
+        .finally(() => setPastRunsLoading(false));
     }
   }, [user]);
 
   // Fetch leaderboard when tab switches
   useEffect(() => {
     if (activeTab === 'leaderboard') {
+      setLeaderboardLoading(true);
       api.getLeaderboard(50).then((entries) => {
         setLeaderboard(entries);
-      }).catch((err) => console.error('Failed to fetch leaderboard:', err));
+      }).catch((err) => console.error('Failed to fetch leaderboard:', err))
+        .finally(() => setLeaderboardLoading(false));
     }
   }, [activeTab]);
 
@@ -126,7 +160,9 @@ const ScoreDisplay: React.FC = () => {
 
       {activeTab === 'leaderboard' ? (
         <div className="p-6">
-          {leaderboard.length === 0 ? (
+          {leaderboardLoading && leaderboard.length === 0 ? (
+            <TableSkeleton columns={5} rows={8} />
+          ) : leaderboard.length === 0 ? (
             <div className="text-center text-gray-500 py-8">No scores yet. Be the first!</div>
           ) : (
             <div className="bg-white rounded-lg shadow-sm overflow-auto max-h-96">
@@ -326,6 +362,15 @@ const ScoreDisplay: React.FC = () => {
               </tbody>
             </table>
           </div>
+        </div>
+      )}
+
+      {pastRunsLoading && pastRuns.length === 0 && (
+        <div className="p-6">
+          <h3 className="text-gray-500 text-sm uppercase font-semibold mb-3">
+            Past Game Runs
+          </h3>
+          <TableSkeleton columns={4} rows={3} />
         </div>
       )}
 

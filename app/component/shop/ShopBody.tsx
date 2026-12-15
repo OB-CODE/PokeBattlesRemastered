@@ -2,8 +2,9 @@ import React from 'react';
 import { itemsStore } from '../../../store/itemsStore';
 import { toast } from 'react-toastify';
 import { potionMapping } from '../../../store/relatedMappings/potionMapping';
-import Image, { StaticImageData } from 'next/image';
+import { StaticImageData } from 'next/image';
 import { pokeballMapping } from '../../../store/relatedMappings/pokeBallMapping';
+import SkeletonImage from '../smallUI/SkeletonImage';
 
 interface IShopItem {
   name: string;
@@ -203,11 +204,13 @@ const ShopBody = () => {
                 <div className="w-full flex justify-center pl-8">
                   <div className="border rounded-3xl w-14 h-14 flex justify-center items-center bg-green-100">
                     {item.logo != 'X' ? (
-                      <Image
+                      <SkeletonImage
                         src={`/${item.logo}`}
                         width={150}
                         height={150}
-                        alt="pokeBall"
+                        alt={item.name}
+                        shape="circle"
+                        className="w-11 h-11"
                       />
                     ) : (
                       item.logo

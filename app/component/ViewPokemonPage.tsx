@@ -6,6 +6,7 @@ import EvolvePokemonButton from './smallUI/EvolvePokemonButton';
 
 import { getExpForNextLevelRawValue } from '../../store/relatedMappings/experienceMapping';
 import { getTypeColors, typeColors } from '../utils/UI/typeColors';
+import SkeletonImage from './smallUI/SkeletonImage';
 // Function to calculate experience progress percentage for the level progress bar
 function calculateExpProgressPercentage(pokemon: IPokemonMergedProps): number {
   const currentLevel = pokemon.level || 1;
@@ -79,10 +80,14 @@ export const ViewPokemonPage: React.FC<IViewPokemonPage> = ({
           <div className="w-full bg-gradient-to-b from-gray-50 via-white to-gray-100 py-1 flex justify-center items-center relative">
             {/* Type-colored glow ring - scales with evolution */}
             <div className={`absolute ${evolutionGlow.glowSize} rounded-full bg-gradient-to-br ${typeColor.from} ${typeColor.to} ${evolutionGlow.glowOpacity} ${evolutionGlow.glowBlur}`} />
-            <img
+            <SkeletonImage
               src={selectedPokemonAtClick.img}
               alt={selectedPokemonAtClick.name}
-              className="w-[40%] h-auto object-contain max-h-[80px] relative z-10 drop-shadow-lg"
+              width={96}
+              height={96}
+              shape="circle"
+              className="w-[min(40%,80px)] z-10"
+              imgClassName="drop-shadow-lg"
             />
           </div>
 

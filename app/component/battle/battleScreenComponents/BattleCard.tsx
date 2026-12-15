@@ -8,6 +8,7 @@ import { IPokemonMergedProps } from '../../PokemonParty';
 import HealthLostAnimation, { IHealFx, IHitFx } from './HealthLostAnimation';
 import { MOVE_STAT_SHORT_LABELS, MoveStat } from '../../../utils/moves';
 import { getTypeColors, typeColors } from '../../../utils/UI/typeColors';
+import SkeletonImage from '../../smallUI/SkeletonImage';
 
 // Where a Pokeball throw is up to, so the opponent card can act it out.
 export interface ICatchFx {
@@ -398,10 +399,14 @@ const BattleCard: React.FC<IBattleCard> = ({
                       : 'duration-300 ease-out scale-100 opacity-100'
                     }`}
                 >
-                  <img
-                    alt={`${pokemon.name} in battle`}
-                    className={`h-full max-h-28 sm:max-h-36 tall:max-h-52 xtall:max-h-60 w-auto object-contain drop-shadow-lg [image-rendering:pixelated] ${hasFainted || isInsideBall ? '' : 'motion-safe:animate-battle-bob'} ${isPlayer ? '' : '[animation-delay:-1.5s]'}`}
+                  <SkeletonImage
                     src={pokemon.img}
+                    alt={`${pokemon.name} in battle`}
+                    width={96}
+                    height={96}
+                    shape="circle"
+                    className={`h-full max-h-28 sm:max-h-36 tall:max-h-52 xtall:max-h-60 w-auto ${hasFainted || isInsideBall ? '' : 'motion-safe:animate-battle-bob'} ${isPlayer ? '' : '[animation-delay:-1.5s]'}`}
+                    imgClassName="drop-shadow-lg [image-rendering:pixelated]"
                   />
                 </div>
               </div>

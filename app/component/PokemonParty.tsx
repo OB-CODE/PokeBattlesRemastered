@@ -20,6 +20,7 @@ import ViewPokemonPageModal, {
 import GameOver from './GameOver';
 import { blueButton, silverButton, yellowButton } from '../utils/UI/UIStrings';
 import { getTypeColors, typeColors } from '../utils/UI/typeColors';
+import SkeletonImage from './smallUI/SkeletonImage';
 
 const CaprasimoFont = Caprasimo({ subsets: ['latin'], weight: ['400'] });
 
@@ -413,10 +414,14 @@ const PokemonParty = (allBattleStateInfo: IallBattleStateInfo) => {
                           <div className="h-full flex-grow flex justify-center items-center w-full bg-gradient-to-b from-gray-50 via-white to-gray-100 p-1.5 relative min-h-[110px] md:min-h-[130px]  md:max-h-[150px]">
                             {/* Decorative background circle - scales with evolution */}
                             <div className={`absolute ${evolutionStyle.glowSize} rounded-full bg-gradient-to-br ${typeColor.from} ${typeColor.to} ${evolutionStyle.glowOpacity} ${evolutionStyle.glowBlur} transition-all duration-500`} />
-                            <img
-                              alt={`${pokemonSelected.name}`}
-                              className="w-[90%] md:w-[55%] md:w-[50%] h-auto object-contain relative z-[0] drop-shadow-lg hover:scale-105 transition-transform duration-300"
+                            <SkeletonImage
                               src={pokemonSelected.img}
+                              alt={`${pokemonSelected.name}`}
+                              width={96}
+                              height={96}
+                              shape="circle"
+                              className="w-[90%] md:w-[50%] z-[0] hover:scale-105 transition-transform duration-300"
+                              imgClassName="drop-shadow-lg"
                             />
 
                             {/* Evolution button positioned in the middle div but floating at the top */}

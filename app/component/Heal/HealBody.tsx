@@ -1,5 +1,4 @@
 "use client";
-import Image from 'next/image';
 import React, { useEffect, useMemo, useState } from 'react';
 import { returnMergedPokemon } from '../../utils/pokemonToBattleHelpers';
 import { itemsStore } from '../../../store/itemsStore';
@@ -9,6 +8,7 @@ import { useAuth0 } from '@auth0/auth0-react';
 import { api } from '../../utils/apiCallsNext';
 import { toast } from 'react-toastify';
 import { usePartySelectionStore } from '../../../store/partySelectionStore';
+import SkeletonImage from '../smallUI/SkeletonImage';
 
 
 const HealBody = () => {
@@ -186,11 +186,12 @@ const HealBody = () => {
         ))}
       </div>
       <div className="flex justify-center items-center">
-        <Image
-          src={'/pokeCenter.jpg'}
-          width={300}
-          height={200}
-          alt="Trainer back and backpack"
+        <SkeletonImage
+          src="/pokeCenter.jpg"
+          width={1280}
+          height={720}
+          alt="Poke Center"
+          className="w-[300px] max-w-full"
         />
       </div>
 
