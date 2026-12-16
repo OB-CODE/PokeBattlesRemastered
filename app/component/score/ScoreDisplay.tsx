@@ -111,7 +111,7 @@ const ScoreDisplay: React.FC = () => {
     if (activeTab === 'leaderboard') {
       setLeaderboardLoading(true);
       api.getLeaderboard(50).then((entries) => {
-        setLeaderboard(entries);
+        setLeaderboard(entries ?? []);
       }).catch((err) => console.error('Failed to fetch leaderboard:', err))
         .finally(() => setLeaderboardLoading(false));
     }
@@ -129,8 +129,8 @@ const ScoreDisplay: React.FC = () => {
     : null;
 
   return (
-    <div className="w-full max-w-4xl mx-auto bg-gradient-to-br from-blue-50 to-purple-50 rounded-xl shadow-lg overflow-hidden min-h-[500px]">
-      <div className={`${CaprasimoFont.className} bg-gradient-to-r from-blue-500 to-purple-500 text-white py-3 px-4 text-center`}>
+    <div className="w-full max-w-4xl mx-auto bg-blue-50/60 rounded-2xl overflow-hidden min-h-[500px]">
+      <div className={`${CaprasimoFont.className} bg-gradient-to-r from-blue-900 to-blue-700 text-white py-3 px-4 text-center border-b-4 border-yellow-300`}>
         <h2 className="text-2xl">{activeTab === 'myScore' ? 'Trainer Score' : 'High Scores'}</h2>
       </div>
 
@@ -140,7 +140,7 @@ const ScoreDisplay: React.FC = () => {
           onClick={() => setActiveTab('myScore')}
           className={`flex-1 py-3 text-sm font-semibold uppercase tracking-wider transition-colors ${
             activeTab === 'myScore'
-              ? 'text-indigo-700 border-b-2 border-indigo-700 bg-white'
+              ? 'text-blue-900 border-b-4 border-yellow-300 bg-white'
               : 'text-gray-500 hover:text-gray-700 bg-gray-50'
           }`}
         >
@@ -150,7 +150,7 @@ const ScoreDisplay: React.FC = () => {
           onClick={() => setActiveTab('leaderboard')}
           className={`flex-1 py-3 text-sm font-semibold uppercase tracking-wider transition-colors ${
             activeTab === 'leaderboard'
-              ? 'text-indigo-700 border-b-2 border-indigo-700 bg-white'
+              ? 'text-blue-900 border-b-4 border-yellow-300 bg-white'
               : 'text-gray-500 hover:text-gray-700 bg-gray-50'
           }`}
         >
@@ -159,7 +159,7 @@ const ScoreDisplay: React.FC = () => {
       </div>
 
       {activeTab === 'leaderboard' ? (
-        <div className="p-6">
+        <div className="p-3 sm:p-6">
           {leaderboardLoading && leaderboard.length === 0 ? (
             <TableSkeleton columns={5} rows={8} />
           ) : leaderboard.length === 0 ? (
@@ -172,8 +172,8 @@ const ScoreDisplay: React.FC = () => {
                     <th scope="col" className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">#</th>
                     <th scope="col" className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Trainer</th>
                     <th scope="col" className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Score</th>
-                    <th scope="col" className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Rank</th>
-                    <th scope="col" className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+                    <th scope="col" className="hidden sm:table-cell px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Rank</th>
+                    <th scope="col" className="hidden sm:table-cell px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
                   </tr>
                 </thead>
                 <tbody className="bg-white divide-y divide-gray-200">
@@ -184,14 +184,17 @@ const ScoreDisplay: React.FC = () => {
                       </td>
                       <td className="px-4 py-3 whitespace-nowrap text-sm font-medium text-gray-900">
                         {entry.username}
+                        <div className="sm:hidden text-[11px] font-normal text-blue-700">
+                          {getRankForScore(entry.score)}
+                        </div>
                       </td>
-                      <td className="px-4 py-3 whitespace-nowrap text-sm font-bold text-indigo-700">
+                      <td className="px-4 py-3 whitespace-nowrap text-sm font-bold text-blue-900">
                         {entry.score.toLocaleString()}
                       </td>
-                      <td className="px-4 py-3 whitespace-nowrap text-sm text-purple-700">
+                      <td className="hidden sm:table-cell px-4 py-3 whitespace-nowrap text-sm text-blue-700">
                         {getRankForScore(entry.score)}
                       </td>
-                      <td className="px-4 py-3 whitespace-nowrap text-sm">
+                      <td className="hidden sm:table-cell px-4 py-3 whitespace-nowrap text-sm">
                         <span className={`px-2 py-1 rounded-full text-xs font-medium ${
                           entry.status === 'active'
                             ? 'bg-green-100 text-green-700'
@@ -209,12 +212,12 @@ const ScoreDisplay: React.FC = () => {
         </div>
       ) : (
       <>
-      <div className="flex flex-col md:flex-row items-center justify-between p-6 border-b border-gray-200">
+      <div className="flex flex-col md:flex-row items-center justify-between p-4 sm:p-6 border-b border-gray-200">
         <div className="flex flex-col items-center md:items-start mb-4 md:mb-0">
           <div className="text-gray-500 text-sm uppercase font-semibold">
             Current Score
           </div>
-          <div className="text-4xl font-bold text-indigo-700">
+          <div className="text-4xl font-extrabold text-blue-900">
             {totalScore.toLocaleString()}
           </div>
         </div>
@@ -227,7 +230,7 @@ const ScoreDisplay: React.FC = () => {
             Current Rank
             <AiOutlineInfoCircle className="text-lg cursor-pointer hover:text-gray-700" />
           </div>
-          <div className="text-2xl font-bold text-purple-700">
+          <div className="text-2xl font-extrabold text-blue-900">
             {currentRank}
           </div>
           {showTooltip && (
@@ -237,7 +240,7 @@ const ScoreDisplay: React.FC = () => {
                   <li
                     key={rank.rank}
                     className={`py-1 ${rank.rank === currentRank
-                        ? 'font-bold text-purple-700'
+                        ? 'font-bold text-blue-700'
                         : ''
                       }`}
                   >
@@ -259,8 +262,8 @@ const ScoreDisplay: React.FC = () => {
         </div>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 p-6 border-b border-gray-200">
-        <div className="bg-white p-4 rounded-lg shadow-sm">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-3 p-3 sm:p-6 border-b border-gray-200">
+        <div className="bg-white p-4 rounded-2xl border-2 border-blue-900/80 shadow-[0_3px_0_rgba(30,58,138,0.25)]">
           <div className="text-gray-500 text-xs uppercase font-semibold mb-2">
             Collection Progress
           </div>
@@ -286,7 +289,7 @@ const ScoreDisplay: React.FC = () => {
           </div>
           <div className="w-full bg-gray-200 rounded-full h-2.5 mt-2">
             <div
-              className="bg-gradient-to-r from-blue-500 to-purple-500 h-2.5 rounded-full"
+              className="bg-yellow-400 h-2.5 rounded-full"
               style={{
                 width: `${(totalPokemonCaught / 151) * 100}%`,
               }}
@@ -294,7 +297,7 @@ const ScoreDisplay: React.FC = () => {
           </div>
         </div>
 
-        <div className="bg-white p-4 rounded-lg shadow-sm">
+        <div className="bg-white p-4 rounded-2xl border-2 border-blue-900/80 shadow-[0_3px_0_rgba(30,58,138,0.25)]">
           <div className="text-gray-500 text-xs uppercase font-semibold mb-2">
             Battle Record
           </div>
@@ -397,11 +400,11 @@ const ScoreDisplay: React.FC = () => {
                       <td className="px-4 py-3 whitespace-nowrap text-sm text-gray-500">
                         {new Date(run.startedAt).toLocaleDateString()}
                       </td>
-                      <td className="px-4 py-3 whitespace-nowrap text-sm font-medium text-indigo-700">
+                      <td className="px-4 py-3 whitespace-nowrap text-sm font-medium text-blue-900">
                         {isBest && <span className="mr-1" title="Best score">*</span>}
                         {run.value.toLocaleString()}
                       </td>
-                      <td className="px-4 py-3 whitespace-nowrap text-sm text-purple-700">
+                      <td className="px-4 py-3 whitespace-nowrap text-sm text-blue-700">
                         {getRankForScore(run.value)}
                       </td>
                       <td className="px-4 py-3 whitespace-nowrap text-sm">

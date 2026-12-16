@@ -1,11 +1,12 @@
-export const blueButton =
-  'bg-gradient-to-r from-blue-500 to-purple-500 hover:from-blue-600 hover:to-purple-600 text-white py-1.5 px-4 rounded-lg shadow transition duration-200 text-sm font-medium';
+import { theme } from './theme';
+
+// Older button names, kept so existing imports still work. They now use the
+// shared game theme in ./theme.ts.
+export const blueButton = `${theme.buttonSecondary} text-xs`;
 
 export const blueButtonSmall =
-  'bg-gradient-to-r from-blue-500 to-purple-500 hover:from-blue-600 hover:to-purple-600 text-white py-1 px-1 rounded-lg shadow transition duration-200 h-8 w-8 flex items-center justify-center';
+  'flex h-8 w-8 items-center justify-center rounded-full border-2 border-blue-900 bg-white text-blue-900 shadow-sm transition hover:bg-yellow-50';
 
-export const yellowButton =
-  'bg-gradient-to-r from-yellow-500 to-yellow-300 hover:from-yellow-600 hover:to-orange-600 text-black py-1.5 px-4 rounded-lg shadow transition duration-200 text-sm font-medium';
+export const yellowButton = `${theme.buttonPrimary}`;
 
-export const silverButton =
-  'bg-gradient-to-r from-gray-400 to-gray-500 hover:from-gray-500 hover:to-gray-600 text-white py-1.5 px-4 rounded-lg shadow transition duration-200 text-sm font-medium';
+export const silverButton = `${theme.buttonSecondary} text-xs`;

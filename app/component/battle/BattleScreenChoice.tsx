@@ -1,26 +1,53 @@
 import { useAuth0 } from '@auth0/auth0-react';
-import React from 'react';
+import React, { useState } from 'react';
+import { GiCancel, GiCheckMark, GiPadlock, GiUpgrade } from 'react-icons/gi';
 import { battleLogStore } from '../../../store/battleLogStore';
 import { useScoreSystem } from '../../../store/scoringSystem';
 import { battleService } from '../../services/battleService';
 import { returnMergedPokemon } from '../../utils/pokemonToBattleHelpers';
-import { getBattleLocationDetails, IBattleLocations } from '../../utils/UI/Core/battleLocations';
-import { locedSVG } from '../../utils/UI/svgs';
-import { blueButton, yellowButton } from '../../utils/UI/UIStrings';
+import {
+  getBattleLocationDetails,
+  IBattleLocations,
+  IUnlockCheck,
+} from '../../utils/UI/Core/battleLocations';
 import { useCollapsedLocationsStore } from '../../../store/expandedLocationsStore';
 import useLocationDisabledPokemonStore from '../../../store/locationDisabledPokemonStore';
-import useTooltipVisibility from '../../../hooks/useTooltipVisibility';
 import { toast } from 'react-toastify';
-import useAccountStatsStore from '../../../store/accountStatsStore';
-import { log } from 'console';
 import { itemsStore } from '../../../store/itemsStore';
 import { useLastBattleAreaStore } from '../../../store/lastBattleAreaStore';
 import SkeletonImage from '../smallUI/SkeletonImage';
+import { CoinIcon } from '../smallUI/GameIcons';
+import { theme } from '../../utils/UI/theme';
 
 interface IBattleScreenChoice {
   setBattleTypeChosen: React.Dispatch<React.SetStateAction<boolean>>;
   setBattleLocation: React.Dispatch<React.SetStateAction<number>>;
 }
+
+// Progress towards one unlock condition, e.g. "Battles won 3 / 5".
+const UnlockProgress = ({ check }: { check: IUnlockCheck }) => (
+  <li className="flex flex-col gap-1">
+    <div className="flex items-center justify-between gap-2 text-xs">
+      <span className="flex items-center gap-1.5 font-semibold text-gray-700">
+        {check.met ? (
+          <GiCheckMark aria-hidden="true" className="h-3.5 w-3.5 text-green-600" />
+        ) : (
+          <span aria-hidden="true" className="h-3.5 w-3.5 rounded-full border-2 border-gray-400" />
+        )}
+        {check.label}
+      </span>
+      <span className={`font-extrabold ${check.met ? 'text-green-700' : 'text-blue-900'}`}>
+        {check.current} / {check.target}
+      </span>
+    </div>
+    <div className="h-1.5 w-full overflow-hidden rounded-full bg-gray-200">
+      <div
+        className={`h-full rounded-full ${check.met ? 'bg-green-500' : 'bg-yellow-400'}`}
+        style={{ width: `${(check.current / check.target) * 100}%` }}
+      />
+    </div>
+  </li>
+);
 
 const BattleScreenChoice = ({
   setBattleTypeChosen,
@@ -39,9 +66,9 @@ const BattleScreenChoice = ({
   );
 
   const battleLocations = getBattleLocationDetails();
-  let currentMergedPokemonData = returnMergedPokemon();
+  const currentMergedPokemonData = returnMergedPokemon();
 
-  // Hook to determine which pokemon are disabled in each location - User can alter the disabled pokemon
+  // Which Pokemon the player has repelled in each location
   const currentDisabledPokemonByLocation = useLocationDisabledPokemonStore(
     (state) => state.disabledPokemonByLocation
   );
@@ -51,7 +78,9 @@ const BattleScreenChoice = ({
   );
 
   const setLastBattleArea = useLastBattleAreaStore((state) => state.setLastArea);
-  const lastArea = useLastBattleAreaStore((state) => state.lastArea);
+
+  // The Pokemon whose info / repel bubble is open, as "locationId-pokedexNumber".
+  const [openPokemon, setOpenPokemon] = useState<string | null>(null);
 
   function proceedToBattleHandler(locationId: number) {
     // Increment the total battles count in the store and database
@@ -65,47 +94,13 @@ const BattleScreenChoice = ({
     setBattleTypeChosen(true);
   }
 
-
-  // Button component to proceed to battle - To be rendered inside each location card or in the heading if the card is collapsed
-  const BattleProceedButton = ({ location }: { location: IBattleLocations }) => {
-    return (
-      <div className="w-full flex justify-center pt-1 pb-1 relative">
-        <button
-          onClick={() => {
-            proceedToBattleHandler(location.id);
-          }}
-          disabled={location.accessible ? false : true}
-          className={`
-${yellowButton}
-                disabled:bg-gray-300
-                disabled:text-gray-500
-                disabled:border-gray-400
-                disabled:cursor-not-allowed
-                disabled:hover:bg-gray-300
-                disabled:opacity-70
-                disabled:hover:none
-                relative
-              `}
-        >
-          Proceed to Battle
-          {location.accessible === false && (
-            <div className="absolute -top-6 left-1/2 -translate-x-1/2 animate-bounce hover:animate-pulse z-10">
-              {locedSVG}
-            </div>
-          )}
-        </button>
-      </div>
-    )
-  }
-
-  // Integrate repel logic directly into the existing togglePokemonDisabled function
   const togglePokemonDisabled = (locationName: string, pokemonId: number) => {
     const repelCost = battleLocations.find((loc) => loc.name === locationName)?.repelCost || 0;
     const maxRepel = battleLocations.find((loc) => loc.name === locationName)?.maxRepel || 0;
     const currentRepelledCount = getDisabledCount(locationName);
     const userMoney = itemsStore.getState().moneyOwned;
 
-    // If Pokémon is already disabled, enable it without cost
+    // If Pokémon is already repelled, bring it back without cost
     const isCurrentlyDisabled = currentDisabledPokemonByLocation[locationName]?.includes(pokemonId);
     if (isCurrentlyDisabled) {
       useLocationDisabledPokemonStore.getState().togglePokemonDisabled(locationName, pokemonId);
@@ -123,234 +118,228 @@ ${yellowButton}
       return;
     }
 
-    // Deduct money and toggle the Pokémon's disabled state
     itemsStore.getState().decreaseMoneyOwned(repelCost);
     useLocationDisabledPokemonStore.getState().togglePokemonDisabled(locationName, pokemonId);
 
     toast.success('Pokémon successfully repelled!');
   };
 
+  const openCount = battleLocations.filter((l) => l.accessible).length;
+  const nextLocked = battleLocations.find((l) => !l.accessible);
+  const nextSteps = nextLocked?.unlockChecks.filter((c) => !c.met) ?? [];
+
+  // A plain function (not a component) so the images don't remount on every tap.
+  const renderLocationPokemon = (location: IBattleLocations) => {
+    const inArea = currentMergedPokemonData.filter((pokemon) =>
+      location.pokemonInArea?.includes(pokemon.pokedex_number)
+    );
+    return (
+      <div
+        className="relative w-full rounded-xl border-2 border-blue-900/30 p-2"
+        style={{ background: location.backgroundPattern }}
+      >
+        <div className="flex max-h-48 sm:max-h-56 flex-wrap content-start justify-center gap-2 overflow-y-auto py-1 [scrollbar-width:thin]">
+          {inArea.map((pokemon) => {
+            const key = `${location.id}-${pokemon.pokedex_number}`;
+            const isOpen = openPokemon === key;
+            const isRepelled =
+              currentDisabledPokemonByLocation[location.name]?.includes(pokemon.pokedex_number) ?? false;
+            return (
+              <div key={pokemon.pokedex_number} className="relative">
+                <button
+                  type="button"
+                  onClick={() => setOpenPokemon(isOpen ? null : key)}
+                  aria-label={pokemon.seen ? pokemon.name : 'Unknown Pokémon'}
+                  className={`relative flex h-11 w-11 sm:h-14 sm:w-14 items-center justify-center rounded-full border-2 transition hover:scale-110 ${
+                    pokemon.caught
+                      ? 'border-blue-900 bg-yellow-100'
+                      : pokemon.seen
+                        ? 'border-blue-900/40 bg-white/80'
+                        : 'border-dashed border-blue-900/40 bg-white/50'
+                  } ${isRepelled ? 'opacity-50 grayscale' : ''} ${isOpen ? 'ring-4 ring-yellow-300' : ''}`}
+                >
+                  {pokemon.seen ? (
+                    <SkeletonImage
+                      src={pokemon.img}
+                      alt={pokemon.name}
+                      width={96}
+                      height={96}
+                      shape="circle"
+                      className="w-[90%]"
+                    />
+                  ) : (
+                    <span className="text-lg font-extrabold text-blue-900/50">?</span>
+                  )}
+                  {isRepelled && (
+                    <GiCancel
+                      aria-hidden="true"
+                      className="absolute -bottom-1 -right-1 h-5 w-5 rounded-full bg-white text-red-600"
+                    />
+                  )}
+                  {pokemon.caught && !isRepelled && (
+                    <GiCheckMark
+                      aria-hidden="true"
+                      className="absolute -bottom-1 -right-1 h-4 w-4 rounded-full border border-blue-900 bg-green-500 p-0.5 text-white"
+                    />
+                  )}
+                </button>
+
+                {isOpen && (
+                  <div className="absolute left-1/2 top-full z-20 mt-2 w-max max-w-[11rem] -translate-x-1/2 rounded-xl border-2 border-blue-900 bg-white px-3 py-2 text-center shadow-lg">
+                    <div className="text-sm font-extrabold capitalize text-blue-900">
+                      {pokemon.seen ? pokemon.name : 'Unknown Pokémon'}
+                    </div>
+                    <div className="text-[11px] text-gray-500">
+                      {pokemon.caught ? 'Caught' : pokemon.seen ? 'Seen, not caught' : 'Not seen yet'}
+                    </div>
+                    {pokemon.caught && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          togglePokemonDisabled(location.name, pokemon.pokedex_number);
+                          setOpenPokemon(null);
+                        }}
+                        className={`${isRepelled ? theme.buttonSecondary : theme.buttonDanger} mt-1.5 w-full px-2 py-1 text-[11px]`}
+                      >
+                        {isRepelled ? 'Let it back' : `Repel $${location.repelCost}`}
+                      </button>
+                    )}
+                  </div>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    );
+  };
+
   return (
     <div
-      className="grid grid-cols-1 md:grid-cols-2 gap-4 h-full w-full overflow-y-auto px-4 py-2 items-start always-show-scrollbar"
-      style={{
-        scrollbarGutter: 'stable',
-        scrollbarWidth: 'thin',
-        msOverflowStyle: 'auto',
-        height: '100%',
-        maxHeight: '100vh',
+      className="always-show-scrollbar h-full w-full overflow-y-auto px-2 sm:px-4 py-2"
+      style={{ scrollbarGutter: 'stable', scrollbarWidth: 'thin' }}
+      onClick={(e) => {
+        // Tapping anywhere outside a Pokemon closes its bubble
+        if (!(e.target as HTMLElement).closest('button')) setOpenPokemon(null);
       }}
     >
-      {battleLocations.map((location) => {
-        const { isVisible, showTooltip, hideTooltip } = useTooltipVisibility();
+      {/* Where the player stands and what to do next */}
+      <div className={`${theme.card} mb-3 flex flex-col gap-1 bg-yellow-50 px-3 py-2`}>
+        <div className="flex items-center justify-between gap-2">
+          <span className={theme.heading}>Areas open</span>
+          <span className="text-sm font-extrabold text-blue-900">
+            {openCount} / {battleLocations.length}
+          </span>
+        </div>
+        {nextLocked ? (
+          <p className="text-xs text-gray-700">
+            <span className="font-bold text-blue-900">Next: {nextLocked.name}.</span>{' '}
+            {nextSteps
+              .map((c) => `${c.label} ${c.current}/${c.target}`)
+              .join(', ')}
+          </p>
+        ) : (
+          <p className="text-xs text-gray-700">Every area is open. Good luck, trainer!</p>
+        )}
+      </div>
 
-        return (
-          <div
-            key={location.name}
-            className={`${location.accessible == true ? 'bg-blue-200' : 'bg-gray-400'} border-black shadow-lg border-2 flex flex-col items-center ${!collapsedLocations[location.id] ? 'p-2' : 'p-0'} opacity-80 w-full`}
-            style={{
-              height: !collapsedLocations[location.id] ? '540px' : 'auto',
-            }}
-          >
-            {/* name of location and collapse button */}
-            <div
-              className={`font-bold w-full text-center ${location.backgroundColour} ${collapsedLocations[location.id] ? 'py-2' : 'py-2'} text-lg rounded-t`}
-            >
-              <div className="w-full flex justify-between items-center">
-                <div className="w-1/4">
-                  <div className="w-full h-full flex items-center pl-2 text-sm text-gray-600">
-                    Repelled: {getDisabledCount(location.name)} / {location.maxRepel}
-                  </div>
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-3 items-start">
+        {battleLocations.map((location) => {
+          const levelCap =
+            location.minLevelBonus != undefined
+              ? location.maxLevel + location.minLevelBonus
+              : location.maxLevel;
+
+          // Locked areas: a compact card that says what's needed to open them
+          if (!location.accessible) {
+            return (
+              <div
+                key={location.name}
+                className="overflow-hidden rounded-2xl border-2 border-gray-400 bg-gray-100"
+              >
+                <div className="flex items-center gap-2 bg-gray-300 px-3 py-2">
+                  <GiPadlock aria-hidden="true" className="h-5 w-5 shrink-0 text-gray-600" />
+                  <span className="flex-1 font-extrabold text-gray-700">{location.name}</span>
+                  <span className="rounded-full border-2 border-gray-500 bg-white px-2 text-[10px] font-extrabold uppercase tracking-wider text-gray-600">
+                    Locked
+                  </span>
                 </div>
-                <div>{location.name} </div>{' '}
-                <div className="w-1/4 flex justify-end pr-2">
-                  <button
-                    onClick={() => toggleDropdown(location.id)}
-                    className="text-lg font-bold px-2 hover:bg-black/10 rounded"
-                  >
-                    {collapsedLocations[location.id] ? '▾' : '▴'}
-                    {/* Collapsed should point downwards and expanded should point upwards */}
-                  </button>
+                <div className="flex flex-col gap-2 p-3">
+                  <span className="text-[11px] font-extrabold uppercase tracking-widest text-gray-500">
+                    To unlock
+                  </span>
+                  <ul className="flex flex-col gap-2">
+                    {location.unlockChecks.map((c) => (
+                      <UnlockProgress key={c.label} check={c} />
+                    ))}
+                  </ul>
+                  <p className="text-[11px] text-gray-500">
+                    Rewards ${location.baseMoneyEarnt} to $
+                    {location.baseMoneyEarnt + location.potentialBonus}, Pokémon up to Lv {levelCap}.
+                  </p>
                 </div>
+              </div>
+            );
+          }
+
+          const collapsed = collapsedLocations[location.id];
+
+          return (
+            <div key={location.name} className={`${theme.card} overflow-hidden`}>
+              {/* Name bar */}
+              <button
+                type="button"
+                onClick={() => toggleDropdown(location.id)}
+                aria-expanded={!collapsed}
+                className={`flex w-full items-center gap-2 border-b-2 border-blue-900/80 px-3 py-2 text-left ${location.backgroundColour}`}
+              >
+                <span className="flex-1 font-extrabold text-blue-950">{location.name}</span>
+                <span className="text-[11px] font-bold text-blue-950/70">
+                  {collapsed ? 'Show' : 'Hide'}
+                </span>
+                <span aria-hidden="true" className="text-blue-950">
+                  {collapsed ? '▾' : '▴'}
+                </span>
+              </button>
+
+              <div className="flex flex-col gap-2 p-2.5">
+                {/* Key facts */}
+                <div className="flex flex-wrap gap-1.5 text-[11px] font-bold">
+                  <span className="flex items-center gap-1 rounded-full border border-green-700/40 bg-green-50 px-2 py-0.5 text-green-800">
+                    <CoinIcon className="h-3.5 w-3.5" />${location.baseMoneyEarnt}–$
+                    {location.baseMoneyEarnt + location.potentialBonus}
+                  </span>
+                  <span className="flex items-center gap-1 rounded-full border border-blue-900/30 bg-blue-50 px-2 py-0.5 text-blue-900">
+                    <GiUpgrade aria-hidden="true" className="h-3.5 w-3.5" />Up to Lv {levelCap}
+                  </span>
+                  <span className="flex items-center gap-1 rounded-full border border-red-700/30 bg-red-50 px-2 py-0.5 text-red-800">
+                    <GiCancel aria-hidden="true" className="h-3.5 w-3.5" />Repelled{' '}
+                    {getDisabledCount(location.name)}/{location.maxRepel}
+                  </span>
+                </div>
+
+                {!collapsed && (
+                  <>
+                    <p className="text-xs leading-snug text-gray-700">{location.description}</p>
+                    {renderLocationPokemon(location)}
+                    <p className="text-[11px] text-gray-500">
+                      Tap a caught Pokémon to repel it for ${location.repelCost}, so you meet new ones more often.
+                    </p>
+                  </>
+                )}
+
+                <button
+                  type="button"
+                  onClick={() => proceedToBattleHandler(location.id)}
+                  className={`${theme.buttonPrimary} w-full`}
+                >
+                  Battle here
+                </button>
               </div>
             </div>
-
-            {/* Button shown when collapsed - OUTSIDE the header */}
-            {collapsedLocations[location.id] && (
-              <BattleProceedButton location={location} />
-            )}
-
-            {!collapsedLocations[location.id] && (
-              <div className="flex flex-col flex-1 min-h-0 w-full">
-                <div
-                  id="locationHeader"
-                  className="w-full flex flex-col sm:flex-row justify-between px-4 py-3 bg-blue-50 mb-2 border-b border-blue-200 flex-shrink-0"
-                >
-                  <div className="moneyContainer flex flex-row justify-center sm:justify-start items-center gap-4 sm:basis-1/3 py-1">
-                    <div className="flex flex-col items-center">
-                      <span className="text-xs uppercase font-bold text-gray-600">
-                        Reward
-                      </span>
-                      <span className="font-bold text-green-600">
-                        ${location.baseMoneyEarnt} to $
-                        {location.baseMoneyEarnt + location.potentialBonus}
-                      </span>
-                    </div>
-                  </div>
-                  <div
-                    id="locationRequirements"
-                    className="flex-grow text-center flex flex-col justify-center sm:basis-1/3 py-1 px-2"
-                  >
-                    <span className="capitalize font-bold">Requirements:</span>{' '}
-                    {location.requirements}
-                  </div>
-                  <div className="flex flex-col items-center sm:basis-1/3 py-1">
-                    <span className="text-xs uppercase font-bold text-gray-600">
-                      Max Level
-                    </span>
-                    <span className="font-bold">
-                      {location.minLevelBonus != undefined
-                        ? location.maxLevel + location.minLevelBonus
-                        : location.maxLevel}
-                    </span>
-                  </div>
-                </div>
-                {/* Main content area - flex-grow to fill available space */}
-                <div className="flex flex-col items-center justify-center flex-1 min-h-0 w-full">
-                  <div className="px-2 py-2 text-center flex-shrink-0">
-                    {location.description}
-                  </div>
-                  {/* Pokemon list container with fixed height and scroll */}
-                  <div
-                    className="w-[98%] items-center flex-1 min-h-0 flex justify-center overflow-hidden relative rounded-lg mx-2 mb-1 border-2 border-gray-400"
-                    style={{
-                      background: location.backgroundPattern,
-                      boxShadow: 'inset 0 2px 4px rgba(0, 0, 0, 0.15), inset 0 -2px 4px rgba(0, 0, 0, 0.1), 0 4px 6px rgba(0, 0, 0, 0.1)',
-                    }}
-                  >
-                    <div
-                      id="pokemonCircleHolder"
-                      className="flex justify-center w-[98%] pt-7 h-full overflow-y-auto overflow-x-hidden justify-center items-start py-4 flex-wrap gap-2 content-start relative z-10"
-                      style={{
-                        scrollbarWidth: 'thin',
-                        scrollbarColor: 'gray transparent',
-                      }}
-                    >
-                      {currentMergedPokemonData.map((pokemon) => {
-                        if (
-                          location.pokemonInArea &&
-                          location.pokemonInArea.includes(pokemon.pokedex_number)
-                        ) {
-                          const isDisabled = currentDisabledPokemonByLocation[location.name]?.includes(pokemon.pokedex_number);
-
-                          return (
-                            <div
-                              key={pokemon.pokedex_number}
-                              className="flex h-fit capitalize justify-center items-center group relative m-1"
-                            >
-                              <div
-                                className={`${pokemon.caught ? `bg-yellow-100 ${isDisabled ? 'border-red-500 border-2' : 'border-black'}` : 'border-white'} w-10 h-10 sm:w-16 sm:h-16 border rounded-full flex justify-center items-center hover:scale-110 transition-transform ${isDisabled ? 'bg-red-500' : ''}`}
-                              >
-                                {pokemon.seen ? (
-                                  <SkeletonImage
-                                    src={pokemon.img}
-                                    alt={pokemon.name}
-                                    width={96}
-                                    height={96}
-                                    shape="circle"
-                                    className="w-[85%]"
-                                  />
-                                ) : (
-                                  <div className="w-full h-fit flex justify-center items-center text-lg font-bold">
-                                    ?
-                                  </div>
-                                )}
-                                {pokemon.caught ? (
-                                  <button
-                                    // onClick={() => togglePokemonDisabled(location.name, pokemon.pokedex_number)}
-
-                                    onClick={() => {
-                                      if (!isVisible) { showTooltip() } else { hideTooltip() }
-                                    }}
-                                    onMouseEnter={showTooltip}
-                                    onMouseLeave={hideTooltip}
-                                    className={`${isDisabled ? 'bg-red-500' : 'bg-white'} absolute bottom-[-10px] sm:bottom-[-2px] left-[-10px] sm:left-[-2px] p-3 border hover:bg-red-400 border-black text-white text-xs rounded-3xl`}
-                                  >
-                                  </button>
-                                ) : null}
-                                {/* Tooltip below repel button with info */}
-                                {/* Tooltip */}
-                                {isVisible && pokemon.caught && (
-                                  <div
-                                    onMouseEnter={(e) => {
-                                      e.stopPropagation();
-                                      showTooltip();
-                                    }}
-                                    onMouseLeave={(e) => {
-                                      e.stopPropagation();
-                                      hideTooltip();
-                                    }}
-                                    id="repelActionTooltip"
-                                    className="absolute z-100 bottom-2  left-1/2 -translate-x-1/2 mb-1 px-2 py-1 bg-gray-800 text-white text-xs rounded opacity-0 hover:opacity-100 group-hover:opacity-100 transition-opacity duration-200 whitespace-nowrap pointer-events-auto"
-                                  >
-                                    <div className="relative flex capitalize z-100 gap-2 flex flex-col items-center justify-center">
-                                      {isDisabled ? 'Remove Repel' : (
-                                        <div className="flex flex-col items-center">
-                                          <button
-                                            className='p-2 bg-gray-500 hover:bg-gray-600 w-fit py-1 px-3 border-2 border-black rounded-xl'
-                                            onClick={() => togglePokemonDisabled(location.name, pokemon.pokedex_number)}
-                                          >
-                                            Repel
-                                          </button>
-                                          <div>{`$${location.repelCost}`}</div>
-
-                                        </div>
-                                      )}
-                                    </div>
-                                    {isDisabled && <button
-                                      className='p-2 bg-gray-500 hover:bg-gray-600 w-fit py-1 px-3 border-2 border-black rounded-xl'
-                                      onClick={() => togglePokemonDisabled(location.name, pokemon.pokedex_number)}
-                                    >
-                                      Remove
-                                    </button>}
-                                  </div>
-                                )}
-
-                              </div>
-
-                              {/* Tooltip */}
-                              {!isVisible && (
-                                <div className="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-1 px-2 py-1 bg-gray-800 text-white text-xs rounded opacity-0 group-hover:opacity-100 transition-opacity duration-200 whitespace-nowrap pointer-events-none">
-                                  {pokemon.seen ? (
-                                    <span className="capitalize">
-                                      {pokemon.name}
-                                    </span>
-                                  ) : (
-                                    <span>Unknown Pokémon</span>
-                                  )}
-                                  {pokemon.caught && (
-                                    <span className="ml-1">✓</span>
-                                  )}
-                                </div>)
-                              }
-
-                            </div>
-                          );
-                        }
-                        return null;
-                      })}
-                    </div>
-                  </div>
-                  {/* Button positioned below Pokemon circles */}
-                  <BattleProceedButton location={location} />
-                </div>
-              </div>
-            )}
-
-            {/* Button is now rendered above pokemon circles, removed from bottom */}
-          </div>
-        );
-      })}
+          );
+        })}
+      </div>
     </div>
   );
 };
@@ -358,8 +347,9 @@ ${yellowButton}
 export default BattleScreenChoice;
 
 /* Add this style to always show the vertical scrollbar */
-const style = document.createElement('style');
-style.innerHTML = `
+if (typeof document !== 'undefined') {
+  const style = document.createElement('style');
+  style.innerHTML = `
   .always-show-scrollbar {
     scrollbar-width: auto !important;
   }
@@ -369,4 +359,5 @@ style.innerHTML = `
     display: block;
   }
 `;
-document.head.appendChild(style);
+  document.head.appendChild(style);
+}

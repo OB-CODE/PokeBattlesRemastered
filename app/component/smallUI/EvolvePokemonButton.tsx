@@ -7,6 +7,7 @@ import {
 } from '../../utils/helperfn';
 import { useAuth0 } from '@auth0/auth0-react';
 import { pokemonDataStore } from '../../../store/pokemonDataStore';
+import { SparkleIcon } from './GameIcons';
 
 interface EvolvePokemonButtonProps {
   pokemonId: number;
@@ -65,9 +66,9 @@ const EvolvePokemonButton: React.FC<EvolvePokemonButtonProps> = ({
     >
       {evolutionStatus.evolutionReady ? (
         <>
-          <span className="animate-bounce inline-block mr-2">✨</span>
+          <SparkleIcon className="animate-bounce inline-block mr-2 h-5 w-5" />
           <span className="tracking-widest drop-shadow-lg">Evolve</span>
-          <span className="animate-bounce inline-block ml-2">✨</span>
+          <SparkleIcon className="animate-bounce inline-block ml-2 h-5 w-5" />
         </>
       ) : (
         <>

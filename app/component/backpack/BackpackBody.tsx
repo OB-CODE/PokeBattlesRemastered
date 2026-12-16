@@ -5,6 +5,8 @@ import { pokeballMapping } from '../../../store/relatedMappings/pokeBallMapping'
 import { potionMapping } from '../../../store/relatedMappings/potionMapping';
 import Modal from '../../Modal'; // Correct import path for Modal
 import SkeletonImage from '../smallUI/SkeletonImage';
+import { CoinIcon } from '../smallUI/GameIcons';
+import { theme } from '../../utils/UI/theme';
 
 
 const BackpackBody = ({ setShowCandyCane, setShowBackpack }: { setShowCandyCane: React.Dispatch<React.SetStateAction<boolean>>, setShowBackpack: React.Dispatch<React.SetStateAction<boolean>> }) => {
@@ -79,63 +81,62 @@ const BackpackBody = ({ setShowCandyCane, setShowBackpack }: { setShowCandyCane:
   };
 
   return (
-    <div className="flex w-full h-full justify-between flex-wrap">
-      <div className="w-full bold text-lg border bg-yellow-200">
-        Money: <span className="font-bold">${moneyOwned}</span>
+    <div className="flex flex-col gap-3 text-left">
+      <div className={theme.banner}>
+        <span className="uppercase tracking-wider text-xs">Your money</span>
+        <span className="flex items-center gap-1 text-base">
+          <CoinIcon className="h-4 w-4" />${moneyOwned}
+        </span>
       </div>
-      {backpackItems.map((item, index) => {
-        return (
-          <div
-            key={index}
-            className="flex flex-col justify-between w-[46%] m-1 my-3 pb-6 bg-green-100 rounded-xl p-1"
-          >
-            <div>
-              <div className="w-full flex justify-center py-1">
-                <div className="w-full flex justify-center">
-                  <div className="border rounded-3xl w-8 h-8 flex justify-center items-center bg-gray-200">
-                    {item.owned}x
-                  </div>
-                  <div className="border rounded-3xl w-10 h-10 flex justify-center items-center bg-purple-300">
-                    {item.logo != 'X' ? (
-                      <SkeletonImage
-                        src={`/${item.logo}`}
-                        width={150}
-                        height={150}
-                        alt={item.name}
-                        shape="circle"
-                        className="w-8 h-8"
-                      />
-                    ) : (
-                      item.logo
-                    )}{' '}
-                  </div>
-                  <div className=" w-8 h-8"></div>
+
+      <div className="grid grid-cols-1 min-[360px]:grid-cols-2 gap-2">
+        {backpackItems.map((item, index) => {
+          return (
+            <div
+              key={index}
+              className={`${theme.card} flex flex-col gap-2 p-2.5 ${item.owned === 0 ? 'opacity-60' : ''}`}
+            >
+              <div className="flex items-start gap-2">
+                <div className="relative flex h-12 w-12 shrink-0 items-center justify-center rounded-full border-2 border-blue-900/20 bg-blue-50">
+                  {item.logo != 'X' ? (
+                    <SkeletonImage
+                      src={`/${item.logo}`}
+                      width={150}
+                      height={150}
+                      alt={item.name}
+                      shape="circle"
+                      className="w-9 h-9"
+                    />
+                  ) : (
+                    item.logo
+                  )}
+                  <span className="absolute -bottom-1 -right-1 min-w-[1.5rem] rounded-full border-2 border-blue-900 bg-yellow-300 px-1 text-center text-[11px] font-extrabold leading-4 text-blue-900">
+                    {item.owned}
+                  </span>
+                </div>
+                <div className="min-w-0 flex-1 font-bold leading-tight text-blue-900">
+                  {item.name}
                 </div>
               </div>
 
-              <div className="font-bold">{item.name}</div>
-              <div className="italic">
+              <p className="flex-1 text-xs leading-snug text-gray-600">
                 {typeof item.description === 'function'
                   ? item.description()
                   : item.description}
-              </div>
-            </div>
+              </p>
 
-            <div className="flex justify-center w-full">
               {item.name === "Candy Cane" && item.owned > 0 && (
-
                 <button
                   onClick={handleCandyCaneUse}
-                  className="mt-2 px-4 py-2 bg-red-400 text-white rounded hover:bg-red-600"
+                  className={`${theme.buttonPrimary} w-full text-xs`}
                 >
                   Use
                 </button>
               )}
             </div>
-          </div>
-        );
-      })}
-
+          );
+        })}
+      </div>
     </div>
   );
 };

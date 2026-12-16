@@ -5,6 +5,8 @@ import { potionMapping } from '../../../store/relatedMappings/potionMapping';
 import { StaticImageData } from 'next/image';
 import { pokeballMapping } from '../../../store/relatedMappings/pokeBallMapping';
 import SkeletonImage from '../smallUI/SkeletonImage';
+import { CoinIcon } from '../smallUI/GameIcons';
+import { theme } from '../../utils/UI/theme';
 
 interface IShopItem {
   name: string;
@@ -187,71 +189,73 @@ const ShopBody = () => {
   }
 
   return (
-    <div className=" flex w-full h-full justify-between flex-wrap">
-      <div className="w-full bold text-lg border bg-yellow-200">
-        Your Money: <span className="font-bold">${moneyOwned}</span>
+    <div className="flex flex-col gap-3 text-left">
+      <div className={theme.banner}>
+        <span className="uppercase tracking-wider text-xs">Your money</span>
+        <span className="flex items-center gap-1 text-base">
+          <CoinIcon className="h-4 w-4" />${moneyOwned}
+        </span>
       </div>
 
-      {shopItems.map((item: IShopItem, index) => {
-        return (
-          <div
-            key={index}
-            className="flex flex-col justify-between w-[46%] m-1 my-3 bg-purple-100 rounded-xl p-1"
-          >
-            <div>
-              <div className="flex mb-1S pl-1">Owned: {item.qty}</div>
-              <div className="w-full flex justify-between py-1">
-                <div className="w-full flex justify-center pl-8">
-                  <div className="border rounded-3xl w-14 h-14 flex justify-center items-center bg-green-100">
-                    {item.logo != 'X' ? (
-                      <SkeletonImage
-                        src={`/${item.logo}`}
-                        width={150}
-                        height={150}
-                        alt={item.name}
-                        shape="circle"
-                        className="w-11 h-11"
-                      />
-                    ) : (
-                      item.logo
-                    )}
-                  </div>
+      <div className="grid grid-cols-1 min-[360px]:grid-cols-2 gap-2">
+        {shopItems.map((item: IShopItem, index) => {
+          const canAfford = moneyOwned >= item.cost;
+          return (
+            <div
+              key={index}
+              className={`${theme.card} flex flex-col gap-2 p-2.5`}
+            >
+              <div className="flex items-start gap-2">
+                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border-2 border-blue-900/20 bg-blue-50">
+                  {item.logo != 'X' ? (
+                    <SkeletonImage
+                      src={`/${item.logo}`}
+                      width={150}
+                      height={150}
+                      alt={item.name}
+                      shape="circle"
+                      className="w-9 h-9"
+                    />
+                  ) : (
+                    item.logo
+                  )}
                 </div>
-                <div className="flex flex-col justify-center items-center">
-                  <div className="border rounded-3xl w-8 h-8 flex justify-center items-center bg-yellow-400">
-                    ${item.cost}
+                <div className="min-w-0 flex-1">
+                  <div className="font-bold leading-tight text-blue-900">
+                    {item.name}
                   </div>
-                  <div className="border rounded-3xl w-8 h-8 flex justify-center items-center bg-red-300">
-                    ${item.cost / 2}
+                  <div className="text-[11px] font-semibold uppercase tracking-wider text-gray-500">
+                    Owned: {item.qty}
                   </div>
                 </div>
               </div>
 
-              <div className="font-bold">{item.name}</div>
-              <div className="italic">
+              <p className="flex-1 text-xs leading-snug text-gray-600">
                 {typeof item.description === 'function'
                   ? item.description()
                   : item.description}
+              </p>
+
+              <div className="flex gap-1.5">
+                <button
+                  className={`${theme.buttonPrimary} flex-1 px-2 text-xs ${canAfford ? '' : 'opacity-60'}`}
+                  onClick={() => attemptPurchase(item)}
+                  aria-disabled={!canAfford}
+                >
+                  Buy ${item.cost}
+                </button>
+                <button
+                  className={`${theme.buttonSecondary} flex-1 px-2 text-xs`}
+                  onClick={() => attemptSale(item)}
+                  disabled={item.qty === 0}
+                >
+                  Sell ${Math.round(item.cost / 2)}
+                </button>
               </div>
             </div>
-
-            <div className="flex justify-between w-full px-2">
-              <button
-                className="text-black bg-yellow-300 hover:bg-yellow-400 w-fit py-1 px-3 border-2 border-black rounded-xl"
-                onClick={() => attemptPurchase(item)}
-              >
-                Buy
-              </button>
-              <button
-                className="text-black bg-red-300 hover:bg-red-400 w-fit py-1 px-3 border-2 border-black rounded-xl"
-                onClick={() => attemptSale(item)}
-              >
-                Sell
-              </button>
-            </div>
-          </div>
-        );
-      })}
+          );
+        })}
+      </div>
     </div>
   );
 };

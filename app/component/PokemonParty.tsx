@@ -1,6 +1,5 @@
 "use client";
 import { useAuth0 } from '@auth0/auth0-react';
-import { Caprasimo } from 'next/font/google';
 import { useEffect, useMemo, useState, useRef } from 'react';
 import { toast } from 'react-toastify';
 import { pokeData, pokemonDataStore } from '../../store/pokemonDataStore';
@@ -18,18 +17,19 @@ import ViewPokemonPageModal, {
   openViewPokemonPageWithSelected,
 } from './ViewPokemonPageModal';
 import GameOver from './GameOver';
-import { blueButton, silverButton, yellowButton } from '../utils/UI/UIStrings';
+import { theme } from '../utils/UI/theme';
 import { getTypeColors, typeColors } from '../utils/UI/typeColors';
 import SkeletonImage from './smallUI/SkeletonImage';
+import { EvolutionBadge, SparkleIcon, StatLabel } from './smallUI/GameIcons';
+import PageTitle from './smallUI/PageTitle';
 
-const CaprasimoFont = Caprasimo({ subsets: ['latin'], weight: ['400'] });
 
 // Evolution tier styling - glow ring size scales with evolution
 const getEvolutionStyle = (evolutions: number = 0) => {
   if (evolutions >= 2) {
     // Fully evolved - largest glow ring
     return {
-      badge: '✨✨',
+      badge: 2,
       glowSize: 'w-40 h-40',
       glowOpacity: 'opacity-35',
       glowBlur: 'blur-md',
@@ -37,7 +37,7 @@ const getEvolutionStyle = (evolutions: number = 0) => {
   } else if (evolutions === 1) {
     // First evolution - medium glow ring
     return {
-      badge: '✨',
+      badge: 1,
       glowSize: 'w-32 h-32',
       glowOpacity: 'opacity-25',
       glowBlur: 'blur-sm',
@@ -45,7 +45,7 @@ const getEvolutionStyle = (evolutions: number = 0) => {
   }
   // Base form - small glow ring
   return {
-    badge: '',
+    badge: 0,
     glowSize: 'w-28 h-28',
     glowOpacity: 'opacity-20',
     glowBlur: 'blur-sm',
@@ -233,11 +233,7 @@ const PokemonParty = (allBattleStateInfo: IallBattleStateInfo) => {
 
   return (
     <div className="w-full h-full justify-center items-center flex flex-col overflow-visible">
-      <div
-        className={`${CaprasimoFont.className} text-4xl text-center lg:text-4xl py-1`}
-      >
-        Your Pokemon Party - {filteredParty.length} / 5
-      </div>
+      <PageTitle badge={`${filteredParty.length} / 5`}>Your Party</PageTitle>
       <div className='w-full h-full flex justify-end items-end'>
         <div className='flex h-full items-center justify-center w-full'>
           <div className="relative flex justify-center w-full flex flex-col items-center max-h-[58vh] md:max-h-[62vh]">
@@ -276,7 +272,7 @@ const PokemonParty = (allBattleStateInfo: IallBattleStateInfo) => {
                             {/* Header - Name and Level */}
                             <div className={`flex justify-between w-full p-1.5 bg-gradient-to-r ${typeColor.from} ${typeColor.to} text-white rounded-t-lg shadow-md`}>
                               <div className="capitalize font-bold text-base flex items-center">
-                                {evolutionStyle.badge && <span className="mr-1">{evolutionStyle.badge}</span>}
+                                <EvolutionBadge count={evolutionStyle.badge} className="mr-1" />
                                 {pokemonSelected.name}
                                 {pokemonSelected.nickname ? (
                                   <span className="text-sm font-light italic ml-1">
@@ -397,15 +393,15 @@ const PokemonParty = (allBattleStateInfo: IallBattleStateInfo) => {
                           {/* Stats Row */}
                           <div className="flex w-full max-w-[250px] justify-between px-1.5 pb-1.5 gap-1">
                             <div className="bg-gradient-to-b from-red-100 to-red-200 rounded-lg p-1.5 text-center flex-1 shadow-sm border border-red-200">
-                              <div className="text-[10px] text-red-600 font-semibold tracking-wide">⚔️ ATK</div>
+                              <div className="text-[10px] text-red-600 font-semibold tracking-wide"><StatLabel stat="atk" /></div>
                               <div className="font-bold text-sm text-red-700">{pokemonSelected.attack}</div>
                             </div>
                             <div className="bg-gradient-to-b from-blue-100 to-blue-200 rounded-lg p-1.5 text-center flex-1 shadow-sm border border-blue-200">
-                              <div className="text-[10px] text-blue-600 font-semibold tracking-wide">🛡️ DEF</div>
+                              <div className="text-[10px] text-blue-600 font-semibold tracking-wide"><StatLabel stat="def" /></div>
                               <div className="font-bold text-sm text-blue-700">{pokemonSelected.defense}</div>
                             </div>
                             <div className="bg-gradient-to-b from-green-100 to-green-200 rounded-lg p-1.5 text-center flex-1 shadow-sm border border-green-200">
-                              <div className="text-[10px] text-green-600 font-semibold tracking-wide">💨 SPD</div>
+                              <div className="text-[10px] text-green-600 font-semibold tracking-wide"><StatLabel stat="spd" /></div>
                               <div className="font-bold text-sm text-green-700">{pokemonSelected.speed}</div>
                             </div>
                           </div>
@@ -441,15 +437,11 @@ const PokemonParty = (allBattleStateInfo: IallBattleStateInfo) => {
                                   }
                                 >
                                   <div className="flex items-center gap-1">
-                                    <span className="text-yellow-400 drop-shadow-glow text-lg animate-bounce">
-                                      ✨
-                                    </span>
+                                    <SparkleIcon className="h-5 w-5 drop-shadow-glow animate-bounce" />
                                     <span className="font-bold text-yellow-600 text-xs">
                                       Ready to
                                     </span>
-                                    <span className="text-yellow-400 drop-shadow-glow text-lg animate-bounce">
-                                      ✨
-                                    </span>
+                                    <SparkleIcon className="h-5 w-5 drop-shadow-glow animate-bounce" />
                                   </div>
                                   <div className="font-extrabold text-xl text-yellow-500 animate-bounce">
                                     Evolve
@@ -476,23 +468,21 @@ const PokemonParty = (allBattleStateInfo: IallBattleStateInfo) => {
                             setViewPokemonModalIsVisible: setViewPokemonModalIsVisible,
                           })
                         }
-                        className={blueButton}
+                        className={`${theme.buttonSecondary} px-3 text-xs`}
                       >
                         View
                       </button>
                       <button
                         onClick={() => startBattleFunction(pokemonSelected)}
-                        className={`${pokemonSelected.hp == 0
-                          ? 'bg-gray-300 text-gray-500 cursor-not-allowed'
-                          : yellowButton
-                          } py-1.5 px-4 rounded-lg shadow transition duration-200 text-sm font-medium`}
+                        className={`${theme.buttonPrimary} px-6`}
                         disabled={pokemonSelected.hp == 0}
+                        title={pokemonSelected.hp == 0 ? 'Fainted - heal it first' : undefined}
                       >
                         Battle
                       </button>
                       <button
                         onClick={() => unselectHandler(pokemonSelected.pokedex_number)}
-                        className={silverButton}
+                        className={`${theme.buttonSecondary} px-3 text-xs`}
                       >
                         Unselect
                       </button>

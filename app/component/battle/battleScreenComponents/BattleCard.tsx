@@ -9,6 +9,7 @@ import HealthLostAnimation, { IHealFx, IHitFx } from './HealthLostAnimation';
 import { MOVE_STAT_SHORT_LABELS, MoveStat } from '../../../utils/moves';
 import { getTypeColors, typeColors } from '../../../utils/UI/typeColors';
 import SkeletonImage from '../../smallUI/SkeletonImage';
+import { StatLabel } from '../../smallUI/GameIcons';
 
 // Where a Pokeball throw is up to, so the opponent card can act it out.
 export interface ICatchFx {
@@ -219,21 +220,21 @@ const BattleCard: React.FC<IBattleCard> = ({
         {/* Stats grid - inline with no wrapper padding */}
         <div className="flex justify-between gap-1 tall:gap-2 mb-1 tall:mb-2">
           <div className="bg-gradient-to-b from-red-100 to-red-200 rounded px-1.5 py-0.5 tall:py-1 text-center flex-1 shadow-sm border border-red-200">
-            <div className="text-[8px] sm:text-[10px] tall:text-xs text-red-600 font-semibold">⚔️ ATK</div>
+            <div className="text-[8px] sm:text-[10px] tall:text-xs text-red-600 font-semibold"><StatLabel stat="atk" /></div>
             <div className="font-bold text-[10px] sm:text-xs tall:text-base text-red-700">
               {Math.round(pokemonClass.effective('attack'))}
               {stageArrow('attack')}
             </div>
           </div>
           <div className="bg-gradient-to-b from-blue-100 to-blue-200 rounded px-1.5 py-0.5 tall:py-1 text-center flex-1 shadow-sm border border-blue-200">
-            <div className="text-[8px] sm:text-[10px] tall:text-xs text-blue-600 font-semibold">🛡️ DEF</div>
+            <div className="text-[8px] sm:text-[10px] tall:text-xs text-blue-600 font-semibold"><StatLabel stat="def" /></div>
             <div className="font-bold text-[10px] sm:text-xs tall:text-base text-blue-700">
               {Math.round(pokemonClass.effective('defense'))}
               {stageArrow('defense')}
             </div>
           </div>
           <div className="bg-gradient-to-b from-green-100 to-green-200 rounded px-1.5 py-0.5 tall:py-1 text-center flex-1 shadow-sm border border-green-200">
-            <div className="text-[8px] sm:text-[10px] tall:text-xs text-green-600 font-semibold">💨 SPD</div>
+            <div className="text-[8px] sm:text-[10px] tall:text-xs text-green-600 font-semibold"><StatLabel stat="spd" /></div>
             <div className="font-bold text-[10px] sm:text-xs tall:text-base text-green-700">
               {Math.round(pokemonClass.effective('speed'))}
               {stageArrow('speed')}

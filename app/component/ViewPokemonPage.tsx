@@ -7,6 +7,7 @@ import EvolvePokemonButton from './smallUI/EvolvePokemonButton';
 import { getExpForNextLevelRawValue } from '../../store/relatedMappings/experienceMapping';
 import { getTypeColors, typeColors } from '../utils/UI/typeColors';
 import SkeletonImage from './smallUI/SkeletonImage';
+import { EvolutionBadge, StatLabel } from './smallUI/GameIcons';
 // Function to calculate experience progress percentage for the level progress bar
 function calculateExpProgressPercentage(pokemon: IPokemonMergedProps): number {
   const currentLevel = pokemon.level || 1;
@@ -49,7 +50,7 @@ export const ViewPokemonPage: React.FC<IViewPokemonPage> = ({
           {/* Header - Name and Level with type color */}
           <div className={`flex justify-between w-full p-2 bg-gradient-to-r ${typeColor.from} ${typeColor.to} text-white rounded-t-lg shadow-md`}>
             <div className="capitalize font-bold text-lg flex items-center">
-              {selectedPokemonAtClick.evolutions && selectedPokemonAtClick.evolutions >= 2 ? '✨✨ ' : selectedPokemonAtClick.evolutions === 1 ? '✨ ' : ''}
+              <EvolutionBadge count={selectedPokemonAtClick.evolutions ?? 0} className="mr-1" />
               {selectedPokemonAtClick.name}
               {selectedPokemonAtClick.nickname &&
                 selectedPokemonAtClick.nickname !==
@@ -143,17 +144,17 @@ export const ViewPokemonPage: React.FC<IViewPokemonPage> = ({
             {/* Stats Grid - Enhanced styling */}
             <div className="flex  justify-between mb-1 gap-1">
               <div className="bg-gradient-to-b from-red-100 to-red-200 rounded-lg p-1.5 text-center flex-1 shadow-sm border border-red-200">
-                <div className="text-[10px] text-red-600 font-semibold">⚔️ ATK</div>
+                <div className="text-[10px] text-red-600 font-semibold"><StatLabel stat="atk" /></div>
                 <div className="font-bold text-sm text-red-700">{selectedPokemonAtClick.attack}</div>
               </div>
               <div className="bg-gradient-to-b from-blue-100 to-blue-200 rounded-lg p-1.5 text-center flex-1 shadow-sm border border-blue-200">
-                <div className="text-[10px] text-blue-600 font-semibold">🛡️ DEF</div>
+                <div className="text-[10px] text-blue-600 font-semibold"><StatLabel stat="def" /></div>
                 <div className="font-bold text-sm text-blue-700">
                   {selectedPokemonAtClick.defense}
                 </div>
               </div>
               <div className="bg-gradient-to-b from-green-100 to-green-200 rounded-lg p-1.5 text-center flex-1 shadow-sm border border-green-200">
-                <div className="text-[10px] text-green-600 font-semibold">💨 SPD</div>
+                <div className="text-[10px] text-green-600 font-semibold"><StatLabel stat="spd" /></div>
                 <div className="font-bold text-sm text-green-700">{selectedPokemonAtClick.speed}</div>
               </div>
             </div>

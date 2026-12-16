@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useAuth0 } from '@auth0/auth0-react';
 import { userApi } from '../../utils/apiCallsNext';
 import accountStatsStore from '../../../store/accountStatsStore';
+import { theme } from '../../utils/UI/theme';
 
 
 interface UsernameInputProps {
@@ -130,30 +131,31 @@ const UsernameInput = ({ setUsernameChosen }: UsernameInputProps) => {
 
   return (
     <div className="w-full h-full flex flex-col gap-2 justify-center items-center">
-      <div className="flex flex-col gap-2 w-full max-w-md p-4 border-2 border-gray-100 rounded-lg bg-white shadow-md">
+      <div className="flex flex-col gap-2 w-full max-w-md p-4 rounded-3xl border-4 border-blue-900 bg-white text-gray-800 shadow-[0_6px_0_rgba(23,37,84,0.45)]">
         {step === 'accountName' ? (
           <>
-            <div>First, choose your account name (one-time only):</div>
+            <div className="font-extrabold uppercase tracking-wider text-blue-900">Choose your account name</div>
+            <div className="text-xs text-gray-600 -mt-1">You only pick this once.</div>
             <form onSubmit={handleSubmit} className="w-full">
               <div className="flex flex-col gap-2">
                 <div className="relative w-full">
                   <input
                     type="text"
-                    className={`border pl-2 py-1 border-black w-full ${error ? 'border-red-500' : ''}`}
+                    className={`w-full rounded-full border-2 bg-white py-2 pl-4 pr-14 text-blue-900 outline-none focus:border-yellow-400 focus:ring-2 focus:ring-yellow-300 ${error ? 'border-red-500' : 'border-blue-900'}`}
                     placeholder="Account Name..."
                     value={accountName}
                     onChange={handleInputChange}
                     maxLength={MAX_LENGTH}
                     disabled={isLoading}
                   />
-                  <div className="absolute flex justify-center items-center right-2 top-2 text-xs text-gray-500">
+                  <div className="absolute flex justify-center items-center right-4 top-1/2 -translate-y-1/2 text-xs text-gray-500">
                     {accountName.length}/{MAX_LENGTH}
                   </div>
                 </div>
                 {error && <p className="text-red-500 text-sm">{error}</p>}
                 <button
                   type="submit"
-                  className={`bg-blue-500 hover:bg-blue-600 text-white py-1 px-4 rounded mt-2 ${isLoading ? 'opacity-50 cursor-not-allowed' : ''}`}
+                  className={`${theme.buttonPrimary} mt-2 w-full py-2`}
                   disabled={isLoading}
                 >
                   {isLoading ? 'Checking...' : 'Continue'}
@@ -166,27 +168,27 @@ const UsernameInput = ({ setUsernameChosen }: UsernameInputProps) => {
           </>
         ) : (
           <>
-            <div>What should we call you for this run?</div>
+            <div className="font-extrabold uppercase tracking-wider text-blue-900">What should we call you this run?</div>
             <form onSubmit={handleSubmit} className="w-full">
               <div className="flex flex-col gap-2">
                 <div className="relative w-full">
                   <input
                     type="text"
-                    className={`border pl-2 py-1 border-black w-full ${error ? 'border-red-500' : ''}`}
+                    className={`w-full rounded-full border-2 bg-white py-2 pl-4 pr-14 text-blue-900 outline-none focus:border-yellow-400 focus:ring-2 focus:ring-yellow-300 ${error ? 'border-red-500' : 'border-blue-900'}`}
                     placeholder="Username..."
                     value={inputValue}
                     onChange={handleInputChange}
                     maxLength={MAX_LENGTH}
                     disabled={isLoading}
                   />
-                  <div className="absolute flex justify-center items-center right-2 top-2 text-xs text-gray-500">
+                  <div className="absolute flex justify-center items-center right-4 top-1/2 -translate-y-1/2 text-xs text-gray-500">
                     {inputValue.length}/{MAX_LENGTH}
                   </div>
                 </div>
                 {error && <p className="text-red-500 text-sm">{error}</p>}
                 <button
                   type="submit"
-                  className={`bg-blue-500 hover:bg-blue-600 text-white py-1 px-4 rounded mt-2 ${isLoading ? 'opacity-50 cursor-not-allowed' : ''}`}
+                  className={`${theme.buttonPrimary} mt-2 w-full py-2`}
                   disabled={isLoading}
                 >
                   {isLoading ? 'Checking...' : 'Continue'}

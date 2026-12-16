@@ -8,6 +8,7 @@ import { pokemonDataStore } from '../../../store/pokemonDataStore';
 import { itemsStore } from '../../../store/itemsStore';
 import { returnMergedPokemon } from '../../utils/pokemonToBattleHelpers';
 import { backpackSCG, shopSVG } from '../../utils/UI/svgs';
+import { GiTwoCoins } from 'react-icons/gi';
 
 interface GameShellProps {
     children: React.ReactNode;
@@ -194,16 +195,16 @@ interface LabeledButtonProps {
 
 const LabeledButton = ({ onClick, icon, label, variant, disabled = false, pulse = 'none' }: LabeledButtonProps) => {
     // Fixed width to prevent size changes when label changes (e.g., Party/Dex)
-    const baseStyles = "flex flex-col items-center justify-center gap-0.5 rounded-lg shadow-sm transition-all duration-200 w-10 h-10 sm:w-14 sm:h-14 lg:w-16 lg:h-16";
+    const baseStyles = "flex flex-col items-center justify-center gap-0.5 rounded-xl border-2 shadow-[0_3px_0_rgba(23,37,84,0.45)] transition-all duration-200 w-11 h-11 sm:w-14 sm:h-14 lg:w-16 lg:h-16";
 
     const variantStyles = {
-        primary: "bg-gradient-to-b from-blue-500 to-purple-600 hover:from-blue-600 hover:to-purple-700 text-white",
-        yellow: "bg-gradient-to-b from-yellow-400 to-yellow-500 hover:from-yellow-500 hover:to-orange-500 text-black",
-        gray: "bg-gradient-to-b from-gray-400 to-gray-500 hover:from-gray-500 hover:to-gray-600 text-white",
+        primary: "bg-blue-900 border-blue-950 hover:bg-blue-800 text-white",
+        yellow: "bg-yellow-300 border-blue-900 hover:bg-yellow-200 text-blue-900",
+        gray: "bg-white border-blue-900 hover:bg-yellow-50 text-blue-900",
     };
 
     const disabledStyles = "opacity-40 cursor-not-allowed grayscale";
-    const enabledStyles = "hover:scale-105 active:scale-95";
+    const enabledStyles = "hover:-translate-y-0.5 active:translate-y-0.5 active:shadow-none";
 
     // Pulse styles for health indicator - 5 tiers based on % health lost
     const pulseStyles = {
@@ -221,8 +222,8 @@ const LabeledButton = ({ onClick, icon, label, variant, disabled = false, pulse 
             disabled={disabled}
             className={`${baseStyles} ${variantStyles[variant]} ${disabled ? disabledStyles : enabledStyles} ${pulse !== 'none' ? pulseStyles[pulse] : ''}`}
         >
-            <span className="w-6 h-6 sm:w-6 sm:h-6 lg:w-7 lg:h-7 [&>svg]:w-full [&>svg]:h-full [&>div]:w-full [&>div]:h-full">{icon}</span>
-            <span className="text-[9px] sm:text-[10px] lg:text-xs font-semibold leading-tight">{label}</span>
+            <span className="w-5 h-5 sm:w-6 sm:h-6 lg:w-7 lg:h-7 [&>svg]:w-full [&>svg]:h-full [&>div]:w-full [&>div]:h-full">{icon}</span>
+            <span className="text-[9px] sm:text-[10px] lg:text-xs font-extrabold uppercase tracking-wide leading-tight">{label}</span>
         </button>
     );
 };
@@ -232,15 +233,16 @@ interface MenuItemProps {
     onClick: () => void;
     icon: React.ReactNode;
     label: string;
+    danger?: boolean;
 }
 
-const MenuItem = ({ onClick, icon, label }: MenuItemProps) => (
+const MenuItem = ({ onClick, icon, label, danger = false }: MenuItemProps) => (
     <button
         onClick={onClick}
-        className="flex items-center gap-3 w-full px-4 py-3 text-left hover:bg-gray-100 active:bg-gray-200 transition-colors"
+        className={`flex items-center gap-3 w-full rounded-2xl border-2 px-3 py-2.5 text-left shadow-[0_3px_0_rgba(23,37,84,0.25)] transition active:translate-y-0.5 active:shadow-none ${danger ? 'border-red-800 bg-red-50 hover:bg-red-100' : 'border-blue-900 bg-white hover:bg-yellow-50'}`}
     >
-        <span className="text-gray-600">{icon}</span>
-        <span className="text-sm font-medium text-gray-700">{label}</span>
+        <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full border-2 [&>svg]:h-5 [&>svg]:w-5 ${danger ? 'border-red-800 bg-red-500 text-white' : 'border-blue-900 bg-yellow-300 text-blue-900'}`}>{icon}</span>
+        <span className={`text-sm font-extrabold uppercase tracking-wider ${danger ? 'text-red-800' : 'text-blue-900'}`}>{label}</span>
     </button>
 );
 
@@ -344,16 +346,16 @@ const GameShell = ({
         <div className="flex flex-col w-full h-full relative">
             {/* Money Display - Top Right Corner */}
             <div className={`
-                fixed top-2 right-4 z-[999] px-2 py-1 rounded-full shadow-md flex items-center gap-1
+                fixed top-2 right-4 z-[999] px-2.5 py-1 rounded-full border-2 border-blue-900 shadow-[0_3px_0_rgba(23,37,84,0.45)] flex items-center gap-1
                 transition-all duration-300
                 ${moneyAnimation === 'increase'
                     ? 'bg-gradient-to-r from-green-400 to-green-500 scale-110 shadow-[0_0_12px_4px_rgba(34,197,94,0.5)]'
                     : moneyAnimation === 'decrease'
                         ? 'bg-gradient-to-r from-red-400 to-red-500 scale-110 shadow-[0_0_12px_4px_rgba(239,68,68,0.5)]'
-                        : 'bg-gradient-to-r from-yellow-400 to-yellow-500'}
+                        : 'bg-yellow-300'}
             `}>
-                <span className={`z-[100] text-sm transition-transform duration-300 ${moneyAnimation !== 'none' ? 'animate-bounce' : ''}`}>💰</span>
-                <span className="text-xs sm:text-sm font-bold text-gray-800">{moneyOwned.toLocaleString()}</span>
+                <span className={`z-[100] flex transition-transform duration-300 ${moneyAnimation !== 'none' ? 'animate-bounce' : ''}`}><GiTwoCoins aria-hidden="true" className="h-4 w-4 text-blue-900" /></span>
+                <span className="text-xs sm:text-sm font-extrabold text-blue-900">{moneyOwned.toLocaleString()}</span>
                 {/* Floating diff indicator */}
                 {moneyAnimation !== 'none' && (
                     <span className={`
@@ -376,23 +378,24 @@ const GameShell = ({
                 <div className="sm:hidden fixed inset-0 z-[5] flex items-end justify-end pointer-events-none">
                     {/* Backdrop */}
                     <div
-                        className="absolute inset-0 bg-black/40 pointer-events-auto"
+                        className="absolute inset-0 bg-slate-950/60 backdrop-blur-[2px] pointer-events-auto"
                         onClick={() => setShowMobileMenu(false)}
                     />
                     {/* Menu */}
                     <div className="relative m-4 mb-6 pointer-events-auto animate-fadeIn"
                         style={{ minWidth: '80vw', maxWidth: 340 }}>
-                        <div className="bg-gradient-to-br from-yellow-200 via-pink-200 to-blue-200 border-4 border-yellow-400 rounded-3xl shadow-2xl p-1">
-                            <div className="flex items-center justify-between px-4 py-3 border-b-2 border-yellow-300">
-                                <span className="font-bold text-lg text-yellow-800 drop-shadow">Menu</span>
+                        <div className="overflow-hidden bg-white border-4 border-blue-900 rounded-3xl shadow-[0_8px_0_rgba(23,37,84,0.55),0_20px_40px_rgba(0,0,0,0.45)]">
+                            <div className="flex items-center justify-between bg-gradient-to-r from-blue-900 to-blue-700 px-4 py-2.5 border-b-4 border-yellow-300">
+                                <span className="font-extrabold uppercase tracking-widest text-white">Menu</span>
                                 <button
                                     onClick={() => setShowMobileMenu(false)}
-                                    className="p-2 hover:bg-yellow-100 rounded-full transition"
+                                    aria-label="Close menu"
+                                    className="flex h-8 w-8 items-center justify-center rounded-full border-2 border-blue-950 bg-yellow-300 text-blue-900 transition hover:bg-yellow-200 [&>svg]:h-4 [&>svg]:w-4"
                                 >
                                     <CloseIcon />
                                 </button>
                             </div>
-                            <div className="py-2 flex flex-col gap-2">
+                            <div className="p-3 flex flex-col gap-2.5">
                                 <MenuItem
                                     onClick={() => handleMenuAction(() => setIsViewingScore?.(true))}
                                     icon={<ScoreIcon />}
@@ -411,6 +414,7 @@ const GameShell = ({
                                     })}
                                     icon={<LogoutIcon />}
                                     label="Logout"
+                                    danger
                                 />
                             </div>
                         </div>
@@ -517,10 +521,10 @@ const GameShell = ({
                             <button
                                 onClick={disabled ? undefined : () => setShowMobileMenu(true)}
                                 disabled={disabled}
-                                className={`sm:hidden flex flex-col items-center justify-center gap-0.5 rounded-lg shadow-sm bg-gradient-to-b from-gray-400 to-gray-500 text-white w-8 h-8 ${disabled ? 'opacity-40 cursor-not-allowed grayscale' : ''}`}
+                                className={`sm:hidden flex flex-col items-center justify-center gap-0.5 rounded-xl border-2 border-blue-900 bg-white text-blue-900 shadow-[0_3px_0_rgba(23,37,84,0.45)] w-11 h-11 [&>svg]:h-5 [&>svg]:w-5 ${disabled ? 'opacity-40 cursor-not-allowed grayscale' : 'active:translate-y-0.5 active:shadow-none'}`}
                             >
                                 <MenuIcon />
-                                <span className="text-[8px] font-semibold leading-tight">More</span>
+                                <span className="text-[9px] font-extrabold uppercase tracking-wide leading-tight">More</span>
                             </button>
                         )}
 

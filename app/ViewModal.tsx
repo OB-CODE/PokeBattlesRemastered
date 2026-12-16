@@ -1,5 +1,6 @@
 import { Fragment, ReactNode } from 'react';
 import { Dialog, Transition } from '@headlessui/react';
+import { theme } from './utils/UI/theme';
 
 interface ViewModalProps {
   open: boolean;
@@ -28,11 +29,11 @@ export default function ViewModal({
           leaveFrom="opacity-100"
           leaveTo="opacity-0"
         >
-          <div className="fixed inset-0 z-[1050] bg-gray-500 bg-opacity-75 transition-opacity" />
+          <div className="fixed inset-0 z-[1050] bg-slate-950/70 backdrop-blur-[2px] transition-opacity" />
         </Transition.Child>
 
         <div className="fixed inset-0 z-[1100] w-screen overflow-y-hidden">
-          <div className="flex min-h-full items-center justify-center p-4 text-center sm:items-center sm:p-0">
+          <div className="flex min-h-full items-center justify-center p-3 text-center sm:p-0">
             <Transition.Child
               as={Fragment}
               enter="ease-out duration-300"
@@ -42,13 +43,13 @@ export default function ViewModal({
               leaveFrom="opacity-100 translate-y-0 sm:scale-100"
               leaveTo="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
             >
-              <Dialog.Panel className="relative transform flex flex-col max-h-[85vh] rounded-xl bg-gradient-to-b from-gray-50 to-gray-100 text-left shadow-[0_10px_15px_rgba(0,0,0,0.3),0_4px_6px_rgba(0,0,0,0.2)] transition-all sm:my-8 sm:w-full sm:max-w-lg">
+              <Dialog.Panel className="relative transform flex flex-col w-full max-w-lg max-h-[88dvh] overflow-hidden rounded-3xl border-4 border-blue-900 bg-white text-left shadow-[0_8px_0_rgba(23,37,84,0.55),0_20px_40px_rgba(0,0,0,0.45)] transition-all sm:my-8">
                 <div className="flex flex-col flex-1 min-h-0">
                   {/* Gradient header */}
-                  <div className="bg-gradient-to-r from-blue-500 to-purple-500 text-white p-4 rounded-t-xl flex-shrink-0">
+                  <div className="bg-gradient-to-r from-blue-900 to-blue-700 text-white p-4 pr-16 border-b-4 border-yellow-300 flex-shrink-0">
                     <Dialog.Title
                       as="h3"
-                      className="text-lg font-semibold leading-6 text-white"
+                      className="text-lg font-extrabold leading-6 text-white"
                     >
                       {heading}
                     </Dialog.Title>
@@ -62,7 +63,7 @@ export default function ViewModal({
                 <div className="px-4 pb-4">
                   <button
                     type="button"
-                    className="inline-flex w-full justify-center rounded-lg bg-gradient-to-r from-blue-500 to-purple-500 hover:from-blue-600 hover:to-purple-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-all duration-200"
+                    className={`${theme.buttonPrimary} w-full py-2`}
                     onClick={() => setOpen(false)}
                   >
                     Close

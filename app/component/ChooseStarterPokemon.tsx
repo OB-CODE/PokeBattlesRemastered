@@ -4,7 +4,6 @@ import React, { useEffect, useState } from 'react';
 import { loggedStore } from '../../store/userLogged';
 import Modal from '../Modal';
 
-import { Caprasimo } from 'next/font/google';
 import { pokemonDataStore } from '../../store/pokemonDataStore';
 import userPokemonDetailsStore from '../../store/userPokemonDetailsStore';
 import { checkPokemonIsCaught, checkPokemonIsSeen } from '../utils/helperfn';
@@ -12,7 +11,7 @@ import LoadingOaksLab from './LoadingOaksLab';
 import { useAuth0 } from '@auth0/auth0-react';
 import UsernameInput from './smallUI/UsernameInput';
 import SkeletonImage from './smallUI/SkeletonImage';
-const CaprasimoFont = Caprasimo({ subsets: ['latin'], weight: ['400'] });
+import PageTitle from './smallUI/PageTitle';
 
 
 const ChooseStarterPokemon = () => {
@@ -210,9 +209,7 @@ const ChooseStarterPokemon = () => {
     <>
       {readyDataForPokemonSelection ? (
         <div className="h-full w-full flex flex-col items-center justify-center">
-          <div className={`${CaprasimoFont.className} text-4xl pb-2 flex text-center`}>
-            Choose Your Starter Pokemon
-          </div>
+          <PageTitle>Choose your starter Pokémon</PageTitle>
           <div
             className="h-[80%] w-[100%] bg-contain bg-no-repeat bg-center"
             style={{

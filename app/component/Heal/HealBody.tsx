@@ -9,6 +9,8 @@ import { api } from '../../utils/apiCallsNext';
 import { toast } from 'react-toastify';
 import { usePartySelectionStore } from '../../../store/partySelectionStore';
 import SkeletonImage from '../smallUI/SkeletonImage';
+import { CoinIcon } from '../smallUI/GameIcons';
+import { theme } from '../../utils/UI/theme';
 
 
 const HealBody = () => {
@@ -130,114 +132,115 @@ const HealBody = () => {
     );
   }
 
+  const totalCost = filteredParty.reduce(
+    (total, pokemon) => total + (pokemon.maxHp - pokemon.remainingHp),
+    0
+  );
+  const focusedPokemon = filteredParty[currentIndex];
+  const focusedCost = focusedPokemon
+    ? focusedPokemon.maxHp - focusedPokemon.remainingHp
+    : 0;
+
   return (
-    <div>
-      <div className="text-md pb-2">{introHealMessgae}</div>
-      <div className="w-full bold text-lg border bg-pink-200">
-        Your Money: <span className="font-bold">${moneyOwned}</span>
+    <div className="flex flex-col gap-3 text-left">
+      <SkeletonImage
+        src="/pokeCenter.jpg"
+        width={1280}
+        height={720}
+        alt="Poke Center"
+        className="w-full rounded-2xl border-2 border-blue-900 overflow-hidden"
+        imgClassName="object-cover"
+      />
+
+      <p className="text-center text-sm text-gray-700">{introHealMessgae}</p>
+
+      <div className={theme.banner}>
+        <span className="uppercase tracking-wider text-xs">Your money</span>
+        <span className="flex items-center gap-1 text-base">
+          <CoinIcon className="h-4 w-4" />${moneyOwned}
+        </span>
       </div>
-      <div className="py-2  flex justify-center"></div>
-      <div className="px-1 border-t-2 border-gray-300 pt-1">
-        {filteredParty.map((pokemon) => (
-          <div
-            key={pokemon.pokedex_number}
-            className="flex flex-col justify-between items-center w-full mb-1 border-b-2 border-gray-300"
-          >
-            <div className="flex justify-between items-center w-full">
+
+      <ul className="flex flex-col gap-2">
+        {filteredParty.map((pokemon) => {
+          const isFull = pokemon.remainingHp >= pokemon.maxHp;
+          const hpPercent = Math.max(
+            0,
+            Math.min(100, (pokemon.remainingHp / pokemon.maxHp) * 100)
+          );
+          const barColour =
+            hpPercent > 50
+              ? 'bg-green-500'
+              : hpPercent > 20
+                ? 'bg-yellow-400'
+                : 'bg-red-500';
+          return (
+            <li
+              key={pokemon.pokedex_number}
+              className={`${theme.card} flex items-center gap-2 p-2`}
+            >
+              <SkeletonImage
+                src={pokemon.img}
+                alt={pokemon.name}
+                width={96}
+                height={96}
+                shape="circle"
+                className="w-12 h-12 sm:w-14 sm:h-14"
+              />
+              <div className="flex min-w-0 flex-1 flex-col gap-1">
+                <div className="flex items-baseline justify-between gap-2">
+                  <span className="truncate font-bold capitalize text-blue-900">
+                    {pokemon.name}
+                  </span>
+                  <span className="shrink-0 text-xs font-semibold text-gray-600">
+                    {pokemon.remainingHp}/{pokemon.maxHp} HP
+                  </span>
+                </div>
+                <div className="h-2 w-full overflow-hidden rounded-full bg-gray-200">
+                  <div
+                    className={`h-full rounded-full transition-all duration-500 ${barColour}`}
+                    style={{ width: `${hpPercent}%` }}
+                  />
+                </div>
+                <div className="text-[11px] text-gray-500">
+                  {isFull
+                    ? 'Full health'
+                    : `${healAmountBasedOnCost(pokemon) ?? 'No money to heal'}`}
+                </div>
+              </div>
               <button
                 onClick={() => healPokemonFromPokeCentre(pokemon)}
-                className={`${filteredParty.find((storePokemon) => storePokemon.pokedex_number == pokemon.pokedex_number)?.remainingHp == pokemon.maxHp ? 'disabled:bg-gray-200' : ''} text-black bg-yellow-300 hover:bg-yellow-400 w-fit py-1 px-3 border-2 border-black rounded-xl`}
-                disabled={pokemon.remainingHp == pokemon.maxHp}
+                className={`${theme.buttonPrimary} shrink-0 px-3 text-xs`}
+                disabled={isFull || moneyOwned === 0}
+                aria-label={`Heal ${pokemon.name}`}
               >
-                <div className="capitalize">Heal {pokemon.name}</div>
+                {isFull ? 'Full' : `Heal $${costToHeal(pokemon)}`}
               </button>
+            </li>
+          );
+        })}
+      </ul>
 
-              <div>
-                {/* TODO: Needs to be changed to use the store.  */}
-                Current Health:{' '}
-                {
-                  filteredParty.find(
-                    (storePokemon) =>
-                      storePokemon.pokedex_number == pokemon.pokedex_number
-                  )?.remainingHp
-                }
-                /{pokemon.maxHp}
-              </div>
-            </div>
-            <div
-              className={`flex ${pokemon.maxHp == filteredParty.find((storePokemon) => storePokemon.pokedex_number == pokemon.pokedex_number)?.remainingHp ? 'justify-center' : 'justify-between'} w-full items-center px-5 pt-2`}
-            >
-              {filteredParty.find(
-                (storePokemon) =>
-                  storePokemon.pokedex_number == pokemon.pokedex_number
-              )?.remainingHp != pokemon.maxHp && (
-                  <div>Cost to heal: ${costToHeal(pokemon)}</div>
-                )}
-              {filteredParty.find(
-                (storePokemon) =>
-                  storePokemon.pokedex_number == pokemon.pokedex_number
-              )?.remainingHp == pokemon.maxHp ? (
-                <div> Already full health</div>
-              ) : (
-                <div>{healAmountBasedOnCost(pokemon)}</div>
-              )}
-            </div>
-          </div>
-        ))}
-      </div>
-      <div className="flex justify-center items-center">
-        <SkeletonImage
-          src="/pokeCenter.jpg"
-          width={1280}
-          height={720}
-          alt="Poke Center"
-          className="w-[300px] max-w-full"
-        />
-      </div>
-
-      <div className="flex justify-center pt-4">
+      <div className="flex flex-wrap justify-center gap-2 pt-1">
         <button
           onClick={() => {
             filteredParty.forEach((pokemon) =>
               healPokemonFromPokeCentre(pokemon)
             );
           }}
-          className={`${disableHealAll(filteredParty, moneyOwned) ? 'disabled:bg-gray-200' : ''} text-black bg-yellow-300 hover:bg-yellow-400 w-fit py-1 px-3 border-2 border-black rounded-xl`}
+          className={theme.buttonPrimary}
           disabled={disableHealAll(filteredParty, moneyOwned)}
         >
-          {(() => {
-            const totalCost = filteredParty.reduce(
-              (total, pokemon) => total + (pokemon.maxHp - pokemon.remainingHp),
-              0
-            );
-            return (
-              <div className="capitalize">
-                Heal All{totalCost > 0 ? ` ($${totalCost})` : ''}
-              </div>
-            );
-          })()}
+          Heal all{totalCost > 0 ? ` ($${totalCost})` : ''}
         </button>
 
-        {/* Heal Focused Pokemon Button - only show if not at full health */}
-        {filteredParty.length > 0 && filteredParty[currentIndex]?.remainingHp !== filteredParty[currentIndex]?.maxHp && (
+        {/* Heal the Pokemon currently shown in the party - only if it is hurt */}
+        {focusedPokemon && focusedCost > 0 && (
           <button
-            onClick={() => {
-              const focusedPokemon = filteredParty[currentIndex];
-              if (focusedPokemon) {
-                healPokemonFromPokeCentre(focusedPokemon);
-              }
-            }}
-            className={`ml-3 text-black bg-green-300 hover:bg-green-400 w-fit py-1 px-3 border-2 border-black rounded-xl`}
+            onClick={() => healPokemonFromPokeCentre(focusedPokemon)}
+            className={`${theme.buttonSecondary} capitalize`}
           >
-            {(() => {
-              const focusedPokemon = filteredParty[currentIndex];
-              const cost = focusedPokemon ? (focusedPokemon.maxHp - focusedPokemon.remainingHp) : 0;
-              return (
-                <div className="capitalize">
-                  Heal {focusedPokemon ? focusedPokemon.name : 'Focused'}{cost > 0 ? ` ($${cost})` : ''}
-                </div>
-              );
-            })()}
+            Heal {focusedPokemon.name} (${focusedCost})
           </button>
         )}
       </div>

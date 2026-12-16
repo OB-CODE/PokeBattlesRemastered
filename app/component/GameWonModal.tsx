@@ -2,6 +2,7 @@
 import Image from 'next/image';
 import React from 'react';
 import Modal from '../Modal';
+import { GiLaurelsTrophy } from 'react-icons/gi';
 
 interface GameWonModalProps {
     open: boolean;
@@ -18,7 +19,7 @@ const GameWonModal = ({
 }: GameWonModalProps) => {
     const modalBody = (
         <div className="flex flex-col gap-4 text-center">
-            <div className="text-3xl">🎉🏆🎉</div>
+            <GiLaurelsTrophy aria-hidden="true" className="mx-auto h-14 w-14 text-yellow-500 drop-shadow" />
 
             <div className="text-yellow-600 font-bold text-2xl animate-pulse">
                 Congratulations, Pokémon Master!
@@ -44,7 +45,7 @@ const GameWonModal = ({
             </div>
 
             <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
-                <div className="font-semibold text-blue-700 mb-2">🌟 What's Next?</div>
+                <div className="font-semibold text-blue-700 mb-2">What's next?</div>
                 <ul className="text-sm text-gray-700 space-y-1 text-left">
                     <li>• Not much really, I didn't think I would see you here. </li>
                     <li>• Try to increase your score even higher</li>
@@ -63,7 +64,7 @@ const GameWonModal = ({
             open={open}
             onClose={onClose}
             content={{
-                heading: '🏆 YOU DID IT! 🏆',
+                heading: 'You did it!',
                 body: modalBody,
                 closeMessage: 'Continue Playing',
                 logoBGColour: 'bg-yellow-100',
