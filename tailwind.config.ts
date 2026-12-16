@@ -40,8 +40,37 @@ const config: Config = {
         'ball-settle': 'ballSettle 0.5s ease-out forwards',
         'catch-burst': 'catchBurst 0.8s ease-out forwards',
         'overlay-in': 'overlayIn 0.3s ease-out backwards',
+        // Win celebration
+        parade: 'parade var(--parade-duration, 60s) linear infinite',
+        hop: 'hop 0.45s ease-in-out infinite',
+        'confetti-fall': 'confettiFall var(--fall-duration, 6s) linear infinite',
+        'pop-in': 'popIn 0.7s cubic-bezier(0.34, 1.56, 0.64, 1) backwards',
+        'trophy-shine': 'trophyShine 2.4s ease-in-out infinite',
       },
       keyframes: {
+        // Each parade lane holds its sprites twice, so moving it by half its
+        // width loops seamlessly. Sprites face left, so they run that way.
+        parade: {
+          '0%': { transform: 'translateX(0)' },
+          '100%': { transform: 'translateX(-50%)' },
+        },
+        hop: {
+          '0%, 100%': { transform: 'translateY(0)' },
+          '50%': { transform: 'translateY(-14%)' },
+        },
+        confettiFall: {
+          '0%': { transform: 'translate3d(0, -10vh, 0) rotate(0deg)', opacity: '1' },
+          '85%': { opacity: '1' },
+          '100%': { transform: 'translate3d(var(--drift, 30px), 110vh, 0) rotate(720deg)', opacity: '0' },
+        },
+        popIn: {
+          '0%': { opacity: '0', transform: 'scale(0.6) translateY(24px)' },
+          '100%': { opacity: '1', transform: 'scale(1) translateY(0)' },
+        },
+        trophyShine: {
+          '0%, 100%': { transform: 'rotate(-6deg) scale(1)', filter: 'drop-shadow(0 0 6px rgba(253,224,71,0.6))' },
+          '50%': { transform: 'rotate(6deg) scale(1.08)', filter: 'drop-shadow(0 0 18px rgba(253,224,71,1))' },
+        },
         battleBob: {
           '0%, 100%': { transform: 'translateY(0)' },
           '50%': { transform: 'translateY(-4px)' },
